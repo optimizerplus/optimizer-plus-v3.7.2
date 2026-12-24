@@ -1,5 +1,14 @@
 # Changelog - Boosteroid Optimizer Plus
 
+## v6.1.6 - Upscale sur les petits appareils
+
+- **Upscale léger.** Une seule passe et cinq lectures par pixel, contre trois passes pour FSR 1. L'upscale reste donc possible sur une petite carte graphique. Avant, il était coupé sur les appareils modestes (4 cœurs ou 4 Go de RAM ou moins) et sur tous les appareils sans WebGPU.
+- **Upscale en WebGL2.** Le rendu de secours (navigateurs et appareils sans WebGPU) agrandit maintenant l'image à la taille de l'écran avec l'upscale léger. Les deux lignes de remplissage de certains flux n'y sont plus affichées.
+- **Bascule automatique.** Quand la carte graphique ne suit pas, le script passe de FSR 1 à l'upscale léger, puis, en dernier recours, à la vidéo d'origine de Boosteroid. Le niveau atteint est gardé 7 jours. L'ancien garde-fou ne marchait qu'avec FSR 1 et `timestamp-query`, et mesurait la cadence sur les images affichées : une carte saturée en affiche moins, ce qui cachait la surcharge.
+- **Pas de file d'attente.** Si trois images attendent encore la carte graphique, la suivante est sautée au lieu de s'ajouter à la file : une file se ressent comme une souris lourde.
+- **Réglage « Graphismes »** dans le menu en jeu : Auto, Qualité (FSR 1), Léger, Désactivé. Un mode choisi à la main n'est jamais changé par le script.
+- **Pas de carte graphique du tout** (WebGPU ou WebGL2 calculé par le processeur) : la vidéo d'origine est gardée.
+
 ## v6.1.5 - Souris plus réactive
 
 - **Délai d'envoi de la souris.** En jeu, Boosteroid retenait chaque mouvement de souris 8 ms avant de l'envoyer. Ce délai est supprimé.

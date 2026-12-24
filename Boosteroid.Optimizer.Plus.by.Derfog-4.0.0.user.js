@@ -2,7 +2,7 @@
 // @name                Boosteroid Optimizer Plus
 // @namespace           https://github.com/Derfogd
 // @homepageURL         https://optimizerplus.github.io/
-// @version             6.1.5
+// @version             6.1.6
 // @description         Advanced optimizations for Boosteroid: 4K resolution, AV1/HEVC codec, tuned bitrate, WebGPU zero-copy upscaling
 // @description:fr      Optimisations avancées pour Boosteroid : résolution 4K/8K, codec AV1/HEVC, bitrate optimisé, WebGPU zéro copie
 // @author              Derfog
@@ -42,7 +42,7 @@
 
     // Version shown in the menu. @version may carry an extra digit: Tampermonkey only
     // updates to a higher @version, and a fix shipped under the same name still needs one.
-    const SCRIPT_VERSION = '6.1.5';
+    const SCRIPT_VERSION = '6.1.6';
 
     // ENVIRONMENT DETECTION & PROFILING
 
@@ -196,6 +196,7 @@
 
         display: {
             stretchMode: false,         // Stretch the video to remove black bars
+            graphicsMode: 'auto',       // 'auto' | 'quality' | 'light' | 'off', see graphicsLevel()
         },
 
         language: 'auto'
@@ -714,6 +715,12 @@
 
         translations: {
             en: {
+                graphicsMode: 'Graphics',
+                graphicsQuality: 'Quality (FSR 1)',
+                graphicsLight: 'Light (weak devices)',
+                graphicsOff: 'Off (original video)',
+                graphicsLightNotif: 'Light upscaling on: smoother on this device',
+                graphicsOffNotif: 'Image effects paused: this device cannot keep up',
                 active: 'Active',
                 resolution: 'Resolution',
                 targetResolution: 'Target Resolution',
@@ -732,7 +739,6 @@
                 options: 'Options',
                 perfModeNotifOn: 'Performance Mode: maximum FPS',
                 perfModeNotifOff: 'Performance Mode off (max quality)',
-                upscaleOffNotif: 'Upscaling turned off: GPU overloaded',
                 decoderOverloadNotif: 'Video decoder overloaded: lower the resolution or the FPS',
                 resAppliedNotif: 'Stream is now {res}',
                 resReloadNotif: 'Stream still {res}: reload the page to apply',
@@ -754,6 +760,12 @@
                 stretchMode: 'Stretch to Fill (No Borders)'
             },
             fr: {
+                graphicsMode: 'Graphismes',
+                graphicsQuality: 'Qualité (FSR 1)',
+                graphicsLight: 'Léger (petits appareils)',
+                graphicsOff: 'Désactivé (vidéo d\'origine)',
+                graphicsLightNotif: 'Upscale léger activé : plus fluide sur cet appareil',
+                graphicsOffNotif: 'Effets d\'image en pause : cet appareil ne suit pas',
                 active: 'Actif',
                 resolution: 'Résolution',
                 targetResolution: 'Résolution cible',
@@ -772,7 +784,6 @@
                 options: 'Options',
                 perfModeNotifOn: 'Mode Performance: FPS maximisés',
                 perfModeNotifOff: 'Mode Performance désactivé (qualité max)',
-                upscaleOffNotif: 'Upscale désactivé : GPU surchargé',
                 decoderOverloadNotif: 'Décodeur vidéo surchargé : baisse la résolution ou les FPS',
                 resAppliedNotif: 'Flux maintenant en {res}',
                 resReloadNotif: 'Flux toujours en {res} : recharge la page pour appliquer',
@@ -794,6 +805,12 @@
                 stretchMode: 'Étirement Complet (Sans Bordures)'
             },
             de: {
+                graphicsMode: 'Grafik',
+                graphicsQuality: 'Qualität (FSR 1)',
+                graphicsLight: 'Leicht (schwache Geräte)',
+                graphicsOff: 'Aus (Originalvideo)',
+                graphicsLightNotif: 'Leichtes Upscaling aktiv: flüssiger auf diesem Gerät',
+                graphicsOffNotif: 'Bildeffekte pausiert: Gerät ist überlastet',
                 active: 'Aktiv',
                 resolution: 'Auflösung',
                 targetResolution: 'Zielauflösung',
@@ -823,6 +840,12 @@
                 stretchMode: 'Strecken (Keine Ränder)'
             },
             es: {
+                graphicsMode: 'Gráficos',
+                graphicsQuality: 'Calidad (FSR 1)',
+                graphicsLight: 'Ligero (equipos modestos)',
+                graphicsOff: 'Desactivado (vídeo original)',
+                graphicsLightNotif: 'Escalado ligero activado: más fluido en este equipo',
+                graphicsOffNotif: 'Efectos de imagen en pausa: el equipo no da abasto',
                 active: 'Activo',
                 resolution: 'Resolución',
                 targetResolution: 'Resolución objetivo',
@@ -852,6 +875,12 @@
                 stretchMode: 'Estirar para llenar (Sin bordes)'
             },
             it: {
+                graphicsMode: 'Grafica',
+                graphicsQuality: 'Qualità (FSR 1)',
+                graphicsLight: 'Leggera (dispositivi deboli)',
+                graphicsOff: 'Disattivata (video originale)',
+                graphicsLightNotif: 'Upscaling leggero attivo: più fluido su questo dispositivo',
+                graphicsOffNotif: 'Effetti immagine in pausa: dispositivo sovraccarico',
                 active: 'Attivo',
                 resolution: 'Risoluzione',
                 targetResolution: 'Risoluzione target',
@@ -881,6 +910,12 @@
                 stretchMode: 'Allunga per riempire (Senza bordi)'
             },
             pt: {
+                graphicsMode: 'Gráficos',
+                graphicsQuality: 'Qualidade (FSR 1)',
+                graphicsLight: 'Leve (aparelhos fracos)',
+                graphicsOff: 'Desligado (vídeo original)',
+                graphicsLightNotif: 'Upscaling leve ativado: mais fluido neste aparelho',
+                graphicsOffNotif: 'Efeitos de imagem em pausa: aparelho sobrecarregado',
                 active: 'Ativo',
                 resolution: 'Resolução',
                 targetResolution: 'Resolução alvo',
@@ -910,6 +945,12 @@
                 stretchMode: 'Esticar (Sem bordas)'
             },
             ru: {
+                graphicsMode: 'Графика',
+                graphicsQuality: 'Качество (FSR 1)',
+                graphicsLight: 'Лёгкий (слабые устройства)',
+                graphicsOff: 'Выкл. (исходное видео)',
+                graphicsLightNotif: 'Включён лёгкий апскейл: плавнее на этом устройстве',
+                graphicsOffNotif: 'Эффекты приостановлены: устройство перегружено',
                 active: 'Активен',
                 resolution: 'Разрешение',
                 targetResolution: 'Целевое разрешение',
@@ -939,6 +980,12 @@
                 stretchMode: 'Растянуть на весь экран'
             },
             pl: {
+                graphicsMode: 'Grafika',
+                graphicsQuality: 'Jakość (FSR 1)',
+                graphicsLight: 'Lekki (słabsze urządzenia)',
+                graphicsOff: 'Wył. (oryginalne wideo)',
+                graphicsLightNotif: 'Włączono lekki upscaling: płynniej na tym urządzeniu',
+                graphicsOffNotif: 'Efekty obrazu wstrzymane: urządzenie przeciążone',
                 active: 'Aktywny',
                 resolution: 'Rozdzielczość',
                 targetResolution: 'Docelowa rozdzielczość',
@@ -968,6 +1015,12 @@
                 stretchMode: 'Rozciągnij (Bez ramek)'
             },
             uk: {
+                graphicsMode: 'Графіка',
+                graphicsQuality: 'Якість (FSR 1)',
+                graphicsLight: 'Легкий (слабкі пристрої)',
+                graphicsOff: 'Вимк. (оригінальне відео)',
+                graphicsLightNotif: 'Увімкнено легкий апскейл: плавніше на цьому пристрої',
+                graphicsOffNotif: 'Ефекти призупинено: пристрій перевантажено',
                 active: 'Активний',
                 resolution: 'Роздільна здатність',
                 targetResolution: 'Цільова роздільна здатність',
@@ -997,6 +1050,12 @@
                 performanceMode: 'Режим продуктивності',
             },
             tr: {
+                graphicsMode: 'Grafik',
+                graphicsQuality: 'Kalite (FSR 1)',
+                graphicsLight: 'Hafif (zayıf cihazlar)',
+                graphicsOff: 'Kapalı (orijinal video)',
+                graphicsLightNotif: 'Hafif ölçekleme açık: bu cihazda daha akıcı',
+                graphicsOffNotif: 'Görüntü efektleri duraklatıldı: cihaz aşırı yüklü',
                 active: 'Aktif',
                 resolution: 'Çözünürlük',
                 targetResolution: 'Hedef çözünürlük',
@@ -1026,6 +1085,12 @@
                 stretchMode: 'Ekrana Sığdır (Kenarlıksız)'
             },
             cs: {
+                graphicsMode: 'Grafika',
+                graphicsQuality: 'Kvalita (FSR 1)',
+                graphicsLight: 'Lehký (slabá zařízení)',
+                graphicsOff: 'Vypnuto (původní video)',
+                graphicsLightNotif: 'Lehký upscaling zapnut: plynulejší na tomto zařízení',
+                graphicsOffNotif: 'Obrazové efekty pozastaveny: zařízení je přetížené',
                 active: 'Aktivní',
                 resolution: 'Rozlišení',
                 targetResolution: 'Cílové rozlišení',
@@ -1055,6 +1120,12 @@
                 stretchMode: 'Roztáhnout na celou obrazovku'
             },
             hu: {
+                graphicsMode: 'Grafika',
+                graphicsQuality: 'Minőség (FSR 1)',
+                graphicsLight: 'Könnyű (gyenge eszközök)',
+                graphicsOff: 'Ki (eredeti videó)',
+                graphicsLightNotif: 'Könnyű felskálázás bekapcsolva: simább ezen az eszközön',
+                graphicsOffNotif: 'Képeffektek szüneteltetve: az eszköz túlterhelt',
                 active: 'Aktív',
                 resolution: 'Felbontás',
                 targetResolution: 'Cél felbontás',
@@ -1084,6 +1155,12 @@
                 stretchMode: 'Kitöltés a képernyőn (Keret nélkül)'
             },
             ro: {
+                graphicsMode: 'Grafică',
+                graphicsQuality: 'Calitate (FSR 1)',
+                graphicsLight: 'Ușor (dispozitive slabe)',
+                graphicsOff: 'Oprit (video original)',
+                graphicsLightNotif: 'Upscaling ușor activat: mai fluid pe acest dispozitiv',
+                graphicsOffNotif: 'Efecte de imagine în pauză: dispozitiv supraîncărcat',
                 active: 'Activ',
                 resolution: 'Rezoluție',
                 targetResolution: 'Rezoluție țintă',
@@ -1113,6 +1190,12 @@
                 stretchMode: 'Întinde pe tot ecranul'
             },
             sk: {
+                graphicsMode: 'Grafika',
+                graphicsQuality: 'Kvalita (FSR 1)',
+                graphicsLight: 'Ľahký (slabé zariadenia)',
+                graphicsOff: 'Vypnuté (pôvodné video)',
+                graphicsLightNotif: 'Ľahký upscaling zapnutý: plynulejšie na tomto zariadení',
+                graphicsOffNotif: 'Obrazové efekty pozastavené: zariadenie je preťažené',
                 active: 'Aktívny',
                 resolution: 'Rozlíšenie',
                 targetResolution: 'Cieľové rozlíšenie',
@@ -1142,6 +1225,12 @@
                 stretchMode: 'Roztiahnuť (Bez okrajov)'
             },
             sv: {
+                graphicsMode: 'Grafik',
+                graphicsQuality: 'Kvalitet (FSR 1)',
+                graphicsLight: 'Lätt (svaga enheter)',
+                graphicsOff: 'Av (originalvideo)',
+                graphicsLightNotif: 'Lätt uppskalning på: jämnare på den här enheten',
+                graphicsOffNotif: 'Bildeffekter pausade: enheten är överbelastad',
                 active: 'Aktiv',
                 resolution: 'Upplösning',
                 targetResolution: 'Målupplösning',
@@ -2548,7 +2637,7 @@
             if (!DEV_BUILD || (n > 6 && n % 12 !== 0 && !changed && !degraded)) return;
 
             if (n === 1) {
-                report(`[Optimizer+] v${SCRIPT_VERSION} | ${ENV_PROFILE.summary()} | screen ${_realScreen.width}x${_realScreen.height}@${+_realScreen.pixelRatio.toFixed(2)} | worker ${WORKER_RENDERER ? 'on' : 'off'} | upscale ${UPSCALE ? 'on' : 'off'} | playout ${PLAYOUT_MS}ms | mouse delay ${typeof EventHandler === 'object' ? EventHandler.lowLatencyMouseMoveDelayMs : '?'}ms raw ${rawMouseOn ? 'on' : 'off'} | ${SmartCodecSelector.describe()}`);
+                report(`[Optimizer+] v${SCRIPT_VERSION} | ${ENV_PROFILE.summary()} | screen ${_realScreen.width}x${_realScreen.height}@${+_realScreen.pixelRatio.toFixed(2)} | worker ${WORKER_RENDERER ? 'on' : 'off'} | upscale ${UPSCALE_ALLOWED ? 'on' : 'off'} | playout ${PLAYOUT_MS}ms | mouse delay ${typeof EventHandler === 'object' ? EventHandler.lowLatencyMouseMoveDelayMs : '?'}ms raw ${rawMouseOn ? 'on' : 'off'} | ${SmartCodecSelector.describe()}`);
             }
             const codec = stats.get(v.codecId)?.mimeType?.replace('video/', '') || '?';
             const hw = v.powerEfficientDecoder === undefined ? '' : (v.powerEfficientDecoder ? ' hw' : ' SOFTWARE');
@@ -3235,6 +3324,72 @@ fn clarityPass(uv: vec2f, res: vec2f, amount: f32, centerColor: vec3f) -> vec3f 
     return clamp(result, vec3f(0.0), vec3f(1.0));
 }
 
+fn applyColor(c: vec3f) -> vec3f {
+    var color = c;
+    if (u.enhancerEnabled > 0.5) {
+        if (abs(u.exposure) > 0.001 || abs(u.brightness - 1.0) > 0.001 || abs(u.saturation - 1.0) > 0.001) {
+            var lin = toLinear(color);
+            if (abs(u.exposure) > 0.001) {
+                lin = lin * pow(2.0, u.exposure * 0.5);
+            }
+            if (abs(u.brightness - 1.0) > 0.001) {
+                lin = lin * u.brightness;
+            }
+            if (abs(u.saturation - 1.0) > 0.001) {
+                let lLum = dot(lin, vec3f(0.2126, 0.7152, 0.0722));
+                lin = mix(vec3f(lLum), lin, u.saturation);
+            }
+            color = toGamma(max(lin, vec3f(0.0)));
+        }
+        if (abs(u.gamma - 1.0) > 0.001) {
+            color = pow(max(color, vec3f(0.0)), vec3f(1.0 / u.gamma));
+        }
+        if (abs(u.contrast - 1.0) > 0.001) {
+            color = adjustContrast(color, u.contrast);
+        }
+    }
+
+    // --- Vibrance (selective saturation) ---
+    if (u.filtersEnabled > 0.5 && abs(u.vibrance) > 0.01) {
+        color = adjustVibrance(color, u.vibrance);
+    }
+    return color;
+}
+
+// Light upscale for weak GPUs: one pass and five reads, straight from the video to the
+// screen, where FSR 1 takes three passes. Catmull-Rom (the four corner reads are left out)
+// plus a sharpen, kept inside the range of the pixels read so it cannot draw halos.
+@fragment
+fn fs_light(input: VertexOutput) -> @location(0) vec4f {
+    let res = u.resolution / vec2f(u.cropX, u.cropY);
+    let p = input.texCoord * res;
+    let t = floor(p - 0.5) + 0.5;
+    let f = p - t;
+    let w0 = f * (-0.5 + f * (1.0 - 0.5 * f));
+    let w1 = 1.0 + f * f * (-2.5 + 1.5 * f);
+    let w3 = f * f * (-0.5 + 0.5 * f);
+    let w12 = 1.0 - w0 - w3;
+    let mid = (t + (w12 - w1) / w12) / res;
+    let lo = max((t - 1.0) / res, vec2f(0.0));
+    let hi = (t + 2.0) / res;
+
+    let n = vtex(vec2f(mid.x, lo.y)).rgb;
+    let l = vtex(vec2f(lo.x, mid.y)).rgb;
+    let c = vtex(mid).rgb;
+    let r = vtex(vec2f(hi.x, mid.y)).rgb;
+    let b = vtex(vec2f(mid.x, hi.y)).rgb;
+
+    let wn = w12.x * w0.y;
+    let wl = w0.x * w12.y;
+    let wc = w12.x * w12.y;
+    let wr = w3.x * w12.y;
+    let wb = w12.x * w3.y;
+    var color = (n * wn + l * wl + c * wc + r * wr + b * wb) / (wn + wl + wc + wr + wb);
+    color += (c - (n + l + r + b) * 0.25) * u.sharpness * 0.6;
+    color = clamp(color, min(min(min(n, l), min(r, b)), c), max(max(max(n, l), max(r, b)), c));
+    return vec4f(clamp(applyColor(color), vec3f(0.0), vec3f(1.0)), 1.0);
+}
+
 // Stream larger than the canvas: resample it to the canvas size first. Four taps, spread
 // over the source pixels behind one canvas pixel.
 @fragment
@@ -3276,33 +3431,7 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4f {
         color = mix(color, sharp, u.sharpness);
     }
 
-    if (u.enhancerEnabled > 0.5) {
-        if (abs(u.exposure) > 0.001 || abs(u.brightness - 1.0) > 0.001 || abs(u.saturation - 1.0) > 0.001) {
-            var lin = toLinear(color);
-            if (abs(u.exposure) > 0.001) {
-                lin = lin * pow(2.0, u.exposure * 0.5);
-            }
-            if (abs(u.brightness - 1.0) > 0.001) {
-                lin = lin * u.brightness;
-            }
-            if (abs(u.saturation - 1.0) > 0.001) {
-                let lLum = dot(lin, vec3f(0.2126, 0.7152, 0.0722));
-                lin = mix(vec3f(lLum), lin, u.saturation);
-            }
-            color = toGamma(max(lin, vec3f(0.0)));
-        }
-        if (abs(u.gamma - 1.0) > 0.001) {
-            color = pow(max(color, vec3f(0.0)), vec3f(1.0 / u.gamma));
-        }
-        if (abs(u.contrast - 1.0) > 0.001) {
-            color = adjustContrast(color, u.contrast);
-        }
-    }
-
-    // --- Vibrance (selective saturation) ---
-    if (u.filtersEnabled > 0.5 && abs(u.vibrance) > 0.01) {
-        color = adjustVibrance(color, u.vibrance);
-    }
+    color = applyColor(color);
 
     // Deband: smooth flat areas only (the banding), plus a stable ~1 LSB dither.
     if (u.filtersEnabled > 0.5 && u.deband > 0.01) {
@@ -3358,6 +3487,8 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4f {
     uniform float u_filtersEnabled;
     uniform float u_qualityMode;
     uniform float u_performanceMode;
+    uniform float u_upscale;
+    uniform vec2 u_crop;
 
     vec3 adjustContrast(vec3 color, float c) {
         return mix(vec3(0.5), color, c);
@@ -3469,8 +3600,41 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4f {
         return clamp(result, 0.0, 1.0);
     }
 
+    // Same light upscale as fs_light in the WebGPU shader
+    vec3 upscaleLight(vec2 uv) {
+        vec2 res = vec2(textureSize(u_video, 0));
+        vec2 p = uv * res;
+        vec2 t = floor(p - 0.5) + 0.5;
+        vec2 f = p - t;
+        vec2 w0 = f * (-0.5 + f * (1.0 - 0.5 * f));
+        vec2 w1 = 1.0 + f * f * (-2.5 + 1.5 * f);
+        vec2 w3 = f * f * (-0.5 + 0.5 * f);
+        vec2 w12 = 1.0 - w0 - w3;
+        // No read past the last picture pixel: padding rows can follow it
+        vec2 last = u_crop - 0.5 / res;
+        vec2 mid = min((t + (w12 - w1) / w12) / res, last);
+        vec2 lo = (t - 1.0) / res;
+        vec2 hi = min((t + 2.0) / res, last);
+
+        vec3 n = texture(u_video, vec2(mid.x, lo.y)).rgb;
+        vec3 l = texture(u_video, vec2(lo.x, mid.y)).rgb;
+        vec3 c = texture(u_video, mid).rgb;
+        vec3 r = texture(u_video, vec2(hi.x, mid.y)).rgb;
+        vec3 b = texture(u_video, vec2(mid.x, hi.y)).rgb;
+
+        float wn = w12.x * w0.y;
+        float wl = w0.x * w12.y;
+        float wc = w12.x * w12.y;
+        float wr = w3.x * w12.y;
+        float wb = w12.x * w3.y;
+        vec3 color = (n * wn + l * wl + c * wc + r * wr + b * wb) / (wn + wl + wc + wr + wb);
+        color += (c - (n + l + r + b) * 0.25) * u_sharpness * 0.6;
+        return clamp(color, min(min(min(n, l), min(r, b)), c), max(max(max(n, l), max(r, b)), c));
+    }
+
     void main() {
-        vec3 color = texture(u_video, v_texCoord).rgb;
+        vec2 uv = v_texCoord * u_crop;
+        vec3 color = u_upscale > 0.5 ? upscaleLight(uv) : texture(u_video, uv).rgb;
 
         if (u_enhancerEnabled < 0.5 && u_filtersEnabled < 0.5) {
             fragColor = vec4(color, 1.0);
@@ -3481,18 +3645,18 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4f {
         if (u_filtersEnabled > 0.5) {
             if (u_denoise > 0.01) {
                 if (u_performanceMode > 0.5) {
-                    color = fastDenoise(u_video, v_texCoord, u_resolution, u_denoise);
+                    color = fastDenoise(u_video, uv, u_resolution, u_denoise);
                 } else {
-                    color = bilateralDenoise(u_video, v_texCoord, u_resolution, u_denoise);
+                    color = bilateralDenoise(u_video, uv, u_resolution, u_denoise);
                 }
             }
             if (u_clarity > 0.01 && u_performanceMode < 0.5) {
-                color = clarityPass(u_video, v_texCoord, u_resolution, u_clarity, color);
+                color = clarityPass(u_video, uv, u_resolution, u_clarity, color);
             }
         }
         // Sharpen: always applied additively (CAS on current pixel vs neighbors)
-        if ((u_filtersEnabled > 0.5 || u_enhancerEnabled > 0.5) && u_sharpness > 0.01) {
-            vec3 sharp = sharpen(u_video, v_texCoord, u_resolution, u_sharpness);
+        if ((u_filtersEnabled > 0.5 || u_enhancerEnabled > 0.5) && u_sharpness > 0.01 && u_upscale < 0.5) {
+            vec3 sharp = sharpen(u_video, uv, u_resolution, u_sharpness);
             color = mix(color, sharp, u_sharpness);
         }
 
@@ -3526,16 +3690,16 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4f {
 
         if (u_filtersEnabled > 0.5 && u_deband > 0.01) {
             vec2 dpx = vec2(1.0) / u_resolution;
-            vec3 n1 = texture(u_video, v_texCoord + vec2(2.0 * dpx.x, 0.0)).rgb;
-            vec3 n2 = texture(u_video, v_texCoord + vec2(-2.0 * dpx.x, 0.0)).rgb;
-            vec3 n3 = texture(u_video, v_texCoord + vec2(0.0, 2.0 * dpx.y)).rgb;
-            vec3 n4 = texture(u_video, v_texCoord + vec2(0.0, -2.0 * dpx.y)).rgb;
+            vec3 n1 = texture(u_video, uv + vec2(2.0 * dpx.x, 0.0)).rgb;
+            vec3 n2 = texture(u_video, uv + vec2(-2.0 * dpx.x, 0.0)).rgb;
+            vec3 n3 = texture(u_video, uv + vec2(0.0, 2.0 * dpx.y)).rgb;
+            vec3 n4 = texture(u_video, uv + vec2(0.0, -2.0 * dpx.y)).rgb;
             vec3 avg = (n1 + n2 + n3 + n4) * 0.25;
             vec3 dd = abs(color - avg);
             float md = max(dd.r, max(dd.g, dd.b));
             float flatness = 1.0 - smoothstep(0.0, 0.025, md);
             color = mix(color, avg, flatness * u_deband);
-            float dither = fract(sin(dot(v_texCoord * u_resolution, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+            float dither = fract(sin(dot(uv * u_resolution, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
             color += vec3(dither * u_deband * 0.012);
         }
 
@@ -3588,11 +3752,22 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4f {
                 preserveDrawingBuffer: false,
                 powerPreference: 'high-performance',
                 // Bypasses the compositor queue where supported
-                desynchronized: true
+                desynchronized: true,
+                // No GPU behind WebGL (software rendering): the raw video is far cheaper
+                failIfMajorPerformanceCaveat: true
             });
 
             if (!this.gl) {
                 console.warn('[Optimizer+] WebGL2 unavailable');
+                this.destroy();
+                return false;
+            }
+            // Some browsers hand out a software context without counting it as a caveat
+            const info = this.gl.getExtension('WEBGL_debug_renderer_info');
+            const gpuName = String(this.gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : this.gl.RENDERER));
+            if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(gpuName)) {
+                console.warn('[Optimizer+] WebGL2 runs on the CPU, raw video kept:', gpuName);
+                this.destroy();
                 return false;
             }
 
@@ -3606,6 +3781,8 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4f {
 
             this.canvas.addEventListener('webglcontextrestored', () => {
                 console.log('[Optimizer+] WebGL context restored');
+                this._size = null;
+                this._fences = [];
                 if (this._initShaders()) {
                     this._initGeometry();
                     this._initTexture();
@@ -3621,6 +3798,9 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4f {
             }
             this._initGeometry();
             this._initTexture();
+            this._boxObserver = observeDeviceBox(this.canvas, (w, h) => { this._boxW = w; this._boxH = h; });
+            this._load = gpuLoadMeter();
+            this._fences = [];
             this._attached = true;
 
             console.log('[Optimizer+] WebGL2 fallback pipeline initialized');
@@ -3650,7 +3830,8 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4f {
                 'u_contrast', 'u_saturation', 'u_brightness',
                 'u_gamma', 'u_exposure', 'u_vibrance',
                 'u_sharpness', 'u_denoise', 'u_clarity', 'u_deband',
-                'u_enhancerEnabled', 'u_filtersEnabled', 'u_qualityMode', 'u_performanceMode'
+                'u_enhancerEnabled', 'u_filtersEnabled', 'u_qualityMode', 'u_performanceMode',
+                'u_upscale', 'u_crop'
             ];
             for (const n of names) {
                 this.uniforms[n] = gl.getUniformLocation(this.program, n);
@@ -3742,10 +3923,11 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4f {
             gl.uniform1f(this.uniforms.u_gamma, f.gamma?.enabled ? f.gamma.value : 1.0);
             gl.uniform1f(this.uniforms.u_exposure, f.exposure?.enabled ? f.exposure.value : 0.0);
             gl.uniform1f(this.uniforms.u_vibrance, f.vibrance?.enabled ? f.vibrance.amount : 0.0);
-            gl.uniform1f(this.uniforms.u_denoise, f.denoise?.enabled ? f.denoise.strength : 0.0);
-            gl.uniform1f(this.uniforms.u_clarity, f.clarity?.enabled ? f.clarity.amount : 0.0);
-            gl.uniform1f(this.uniforms.u_deband, f.deband?.enabled ? (f.deband.strength || 0.3) : 0.0);
-            gl.uniform1f(this.uniforms.u_qualityMode, ENV_PROFILE.isHighEnd ? 1.0 : 0.0);
+            const full = graphicsLevel() === 2;  // the light level skips the filters that read many pixels
+            gl.uniform1f(this.uniforms.u_denoise, full && f.denoise?.enabled ? f.denoise.strength : 0.0);
+            gl.uniform1f(this.uniforms.u_clarity, full && f.clarity?.enabled ? f.clarity.amount : 0.0);
+            gl.uniform1f(this.uniforms.u_deband, full && f.deband?.enabled ? (f.deband.strength || 0.3) : 0.0);
+            gl.uniform1f(this.uniforms.u_qualityMode, full && ENV_PROFILE.isHighEnd ? 1.0 : 0.0);
             gl.uniform1f(this.uniforms.u_performanceMode, f.performanceMode ? 1.0 : 0.0);
         }
 
@@ -3764,12 +3946,34 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4f {
             const texH = video.videoHeight || 1080;
             if (!texW || !texH) return;
 
-            if (this.canvas.width !== texW || this.canvas.height !== texH) {
-                this.canvas.width = texW;
-                this.canvas.height = texH;
-                gl.viewport(0, 0, texW, texH);
+            // GPU still busy with the last three frames: skip this one, a queue is mouse lag
+            const start = performance.now();
+            gpuLoadArrival(this._load, start);
+            while (this._fences.length && gl.getSyncParameter(this._fences[0].sync, gl.SYNC_STATUS) === gl.SIGNALED) {
+                gl.deleteSync(this._fences.shift().sync);
+            }
+            const behind = this._fences.length > 0 && start - this._fences[0].at > gpuLoadBudget(this._load);
+            if (this._fences.length >= 3) {
+                if (gpuLoadSample(this._load, true)) onGraphicsOverload(this);
+                return;
+            }
+
+            // The upscale is always the light one here; a stream larger than the screen is
+            // drawn at its own size and reduced by the browser
+            const [visW, visH] = gpuVisibleSize(texW, texH, KNOWN_STREAM_SIZES);
+            const [boxW, boxH] = gpuTargetSize(visW, visH, this._boxW, this._boxH, UPSCALE_ALLOWED, CONFIG.display.stretchMode);
+            const upscale = boxW > visW * 1.02 || boxH > visH * 1.02;
+            const outW = upscale ? boxW : visW, outH = upscale ? boxH : visH;
+            const size = `${texW}x${texH} ${outW}x${outH}`;
+            if (this._size !== size) {
+                this._size = size;
+                this.canvas.width = outW;
+                this.canvas.height = outH;
+                gl.viewport(0, 0, outW, outH);
                 gl.useProgram(this.program);
                 gl.uniform2f(this.uniforms.u_resolution, texW, texH);
+                gl.uniform2f(this.uniforms.u_crop, visW / texW, visH / texH);
+                gl.uniform1f(this.uniforms.u_upscale, upscale ? 1.0 : 0.0);
             }
 
             gl.activeTexture(gl.TEXTURE0);
@@ -3782,6 +3986,11 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4f {
             }
 
             gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            this._fences.push({ sync: gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), at: start });
+            gl.flush();
+            // The upload runs on the page's own thread, so its time counts too
+            const slow = performance.now() - start > gpuLoadBudget(this._load) * 0.5;
+            if (gpuLoadSample(this._load, behind || slow)) onGraphicsOverload(this);
         }
 
         startRenderLoop() {
@@ -3789,7 +3998,7 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4f {
 
             const loop = () => {
                 this.render();
-                if (!this.isActive) {
+                if (!this.isActive || !this.canvas) {
                     this.animationId = null;
                     return;
                 }
@@ -3829,6 +4038,7 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4f {
             if (this.canvas && this.canvas.parentElement) {
                 this.canvas.parentElement.removeChild(this.canvas);
             }
+            if (this._boxObserver) this._boxObserver.disconnect();
             if (this.gl) {
                 if (this.program) {
                     this.gl.deleteProgram(this.program);
@@ -3990,10 +4200,77 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
 }
 `;
 
-    // Off for low-end devices. Kill switch: localStorage.setItem('optimizer_upscale', '0') + reload.
-    const UPSCALE = !ENV_PROFILE.isLowEnd && (() => {
+    // Kill switch: localStorage.setItem('optimizer_upscale', '0') + reload.
+    const UPSCALE_ALLOWED = (() => {
         try { return localStorage.getItem('optimizer_upscale') !== '0'; } catch (e) { return true; }
     })();
+
+    // GRAPHICS LEVEL - how much work the GPU gets for each frame
+    //   2 quality: every filter, FSR 1 (three passes)
+    //   1 light:   one-pass upscale (fs_light), colours and sharpness, no heavy filter
+    //   0 off:     Boosteroid's own video, no canvas
+    // Automatic mode starts at 2 (1 on low-end devices) and steps down when the GPU cannot keep
+    // up. The level reached is kept for a week, so a weak device does not stutter at every start.
+    const GRAPHICS_KEEP_MS = 7 * 24 * 3600 * 1000;
+    let autoGraphicsLevel = (() => {
+        const saved = Storage.get('graphics_auto', null);
+        const fresh = saved && Date.now() - saved.at < GRAPHICS_KEEP_MS && (saved.level === 0 || saved.level === 1);
+        return fresh ? saved.level : (ENV_PROFILE.isLowEnd ? 1 : 2);
+    })();
+
+    function graphicsLevel() {
+        const mode = CONFIG.display.graphicsMode;
+        return mode === 'quality' ? 2 : mode === 'light' ? 1 : mode === 'off' ? 0 : autoGraphicsLevel;
+    }
+
+    // While a tab is hidden, and just after, the browser slows the GPU down on purpose
+    let graphicsCheckFrom = 0;
+    document.addEventListener('visibilitychange', () => { graphicsCheckFrom = performance.now() + 5000; });
+
+    // Called by a renderer that has been late for three checks in a row. A level the user
+    // picked is never changed.
+    function onGraphicsOverload(renderer) {
+        if (CONFIG.display.graphicsMode !== 'auto' || autoGraphicsLevel === 0) return;
+        if (document.hidden || performance.now() < graphicsCheckFrom) return;
+        // WebGL2 has a single upscale, so its light level only drops the heavy filters
+        const heavy = CONFIG.filters.enabled && ['denoise', 'clarity', 'deband'].some((k) => CONFIG.filters[k].enabled);
+        autoGraphicsLevel = autoGraphicsLevel === 2 && (!(renderer instanceof WebGLVideoRenderer) || heavy) ? 1 : 0;
+        Storage.set('graphics_auto', { level: autoGraphicsLevel, at: Date.now() });
+        // Time for the new level to start before it is judged
+        graphicsCheckFrom = performance.now() + 3000;
+        console.warn('[Optimizer+] GPU overloaded, graphics level ->', autoGraphicsLevel);
+        videoEnhancer.applyGraphicsLevel();
+        showNotification(t(autoGraphicsLevel === 1 ? 'graphicsLightNotif' : 'graphicsOffNotif'));
+    }
+
+    // Load meter, one per renderer (also serialised into the worker). A frame is late when the
+    // GPU needs more than one frame interval to finish it. The interval comes from the frames
+    // received, not from those drawn: an overloaded GPU draws fewer, which would hide the load.
+    function gpuLoadMeter() {
+        return { interval: 16.7, last: 0, n: 0, late: 0, bad: 0 };
+    }
+
+    function gpuLoadArrival(m, now) {
+        if (m.last) m.interval += (Math.min(now - m.last, 50) - m.interval) * 0.1;
+        m.last = now;
+    }
+
+    // At 120 FPS a frame may take 12 ms: the browser reports the end of GPU work with some delay
+    function gpuLoadBudget(m) {
+        return Math.min(Math.max(m.interval, 12), 34);
+    }
+
+    // True when more than half the frames were late in three windows of 60 in a row.
+    function gpuLoadSample(m, late) {
+        m.n++;
+        if (late) m.late++;
+        if (m.n < 60) return false;
+        m.bad = m.late > 30 ? m.bad + 1 : 0;
+        m.n = m.late = 0;
+        if (m.bad < 3) return false;
+        m.bad = 0;
+        return true;
+    }
 
     // Reports the canvas box in device pixels (0x0 while hidden).
     function observeDeviceBox(canvas, onBox) {
@@ -4007,7 +4284,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
         return observer;
     }
 
-    // Shared WebGPU helpers. gpuCreatePipeline, gpuDrawFrame, gpuTargetSize and
+    // Shared WebGPU helpers. gpuCreatePipeline, gpuDrawFrame, gpuTargetSize, gpuLoad* and
     // workerRendererMain are serialised with toString into the render worker: they
     // must not reference anything from the outer scope.
     function gpuCreatePipeline(device, code, format, upscaleCode) {
@@ -4052,6 +4329,8 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
             midPipeline: pipeline(module, 'fs_main', 'rgb10a2unorm', filterLayout),
             downPipeline: pipeline(module, 'fs_down', 'rgb10a2unorm', filterLayout),
             flatPipeline: pipeline(flatModule, 'fs_main', format, flatPipelineLayout),
+            lightPipeline: pipeline(module, 'fs_light', format, filterLayout),
+            flatLightPipeline: pipeline(flatModule, 'fs_light', format, flatPipelineLayout),
             flatLayout,
             down: null, downView: null, flatGroup: null,
             // Copy path: the frame is first copied to an ordinary texture (see gpuCheckImport)
@@ -4065,7 +4344,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
             dirty: true,
             mid: null, midView: null, easuGroup: null,
             up: null, upView: null, rcasGroup: null,
-            last: 0, interval: 16.7, tick: 0, slow: 0, gpuMs: 0, upscaleOff: false,
+            load: gpuLoadMeter(), pending: 0, tick: 0, slow: 0, gpuMs: 0, overload: false,
         };
     }
 
@@ -4148,14 +4427,15 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
 
     // source: HTMLVideoElement or VideoFrame (srcW x srcH). The filters always read an image
     // at the size they output, so they look the same at every stream resolution:
-    //   canvas = source: filter.   canvas larger: filter -> EASU -> RCAS.
+    //   canvas = source: filter.   canvas larger: filter -> EASU -> RCAS, or fs_light alone.
     //   canvas smaller: downscale -> filter.
     //   canvas within 2% of the source: filter, cropped to the canvas (no scaling at all).
     // visW x visH: the picture inside the frame (see gpuVisibleSize); sizes are compared to it.
     // copy: read the frame through copyExternalImageToTexture instead of importing it (see
     // gpuCheckImport). One more GPU copy per frame, and the passes read an ordinary texture.
     // Owns uniform slots 0, 1 (the resolution the filter pass works at), 14 and 18 to 25.
-    function gpuDrawFrame(device, context, g, source, srcW, srcH, uniforms, visW = srcW, visH = srcH, copy = false) {
+    function gpuDrawFrame(device, context, g, source, srcW, srcH, uniforms, visW = srcW, visH = srcH, copy = false, light = false) {
+        const start = performance.now();
         const target = context.getCurrentTexture();
         const near = Math.abs(target.width - visW) <= visW * 0.02 && Math.abs(target.height - visH) <= visH * 0.02;
         const upscale = !near && (target.width > visW || target.height > visH);
@@ -4169,7 +4449,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
         const cropX = Math.fround(shownW / srcW), cropY = Math.fround(shownH / srcH);
         const offX = Math.fround((visW - shownW) / 2 / srcW), offY = Math.fround((visH - shownH) / 2 / srcH);
         const maxX = Math.fround((visW - 0.5) / srcW), maxY = Math.fround((visH - 0.5) / srcH);
-        g.path = upscale ? 'upscale' : minify ? 'downscale' : (shownW < visW || shownH < visH ? 'crop' : 'direct');
+        g.path = upscale ? (light ? 'upscale-light' : 'upscale') : minify ? 'downscale' : (shownW < visW || shownH < visH ? 'crop' : 'direct');
         if (visW !== srcW || visH !== srcH) g.path += ' -pad';
         if (copy) g.path += ' copy';
         // Slot 14: 1 = upscaling (RCAS sharpens). Slots 18, 19: tap offset of the downscale
@@ -4241,7 +4521,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                 ],
             });
         }
-        if (upscale) {
+        if (upscale && !light) {
             const mid = sized(g.mid, visW, visH);
             if (mid !== g.mid) {
                 g.mid = mid;
@@ -4291,7 +4571,9 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
             pass.draw(6);
             pass.end();
         };
-        if (upscale) {
+        if (upscale && light) {
+            run(target.createView(), copy ? g.flatLightPipeline : g.lightPipeline, bindGroup, timed ? { ...begin, ...end } : undefined);
+        } else if (upscale) {
             run(g.midView, copy ? g.flatMidPipeline : g.midPipeline, bindGroup, begin);
             run(g.upView, g.easuPipeline, g.easuGroup);
             run(target.createView(), g.rcasPipeline, g.rcasGroup, end);
@@ -4307,11 +4589,16 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
         }
         device.queue.submit([encoder.finish()]);
 
-        const now = performance.now();
-        if (g.last) g.interval += (Math.min(now - g.last, 50) - g.interval) * 0.1;
-        g.last = now;
-        // Guard: the three passes eating over half the frame interval, ten samples in a row,
-        // stops upscaling for the session. One-way.
+        // From the start of this call until the GPU is done: copy and queue included. Works
+        // without timestamp-query.
+        g.pending++;
+        const done = () => {
+            g.pending--;
+            if (gpuLoadSample(g.load, performance.now() - start > gpuLoadBudget(g.load))) g.overload = true;
+        };
+        device.queue.onSubmittedWorkDone().then(done, done);
+        // Second check, on the GPU's own clock: a frame that takes over half the interval (the
+        // light level may use nearly all of it), ten samples in a row.
         if (timed) {
             g.readBuffer.mapAsync(GPUMapMode.READ).then(() => {
                 const t = new BigInt64Array(g.readBuffer.getMappedRange());
@@ -4319,11 +4606,19 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                 g.readBuffer.unmap();
                 if (ms < 0 || ms > 1000) return;
                 g.gpuMs = ms;
-                // Only upscaling can be stopped, so only its passes count toward the guard
-                g.slow = upscale && ms > g.interval * 0.5 ? g.slow + 1 : 0;
-                if (g.slow >= 10) g.upscaleOff = true;
+                g.slow = ms > g.load.interval * (light ? 0.9 : 0.5) ? g.slow + 1 : 0;
+                if (g.slow >= 10) { g.slow = 0; g.overload = true; }
             }).catch(() => {});
         }
+    }
+
+    // Frame received: true when it can be drawn. With three frames still on the GPU it is
+    // skipped: drawing it would only lengthen the queue, and a queue is felt as mouse lag.
+    function gpuFrameArrived(g) {
+        gpuLoadArrival(g.load, performance.now());
+        if (g.pending < 3) return true;
+        if (gpuLoadSample(g.load, true)) g.overload = true;
+        return false;
     }
 
     // Fills the settings slots of the uniform block.
@@ -4341,13 +4636,14 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
         const baseSharp = e.enabled ? (e.sharpness || 0) : 0;
         // Clamp to [0,1]: used as a mix() factor, >1 overshoots into halos
         data[8] = Math.min(1.0, casUsm + baseSharp);
-        data[9] = f.denoise?.enabled ? f.denoise.strength : 0.0;
-        data[10] = f.clarity?.enabled ? f.clarity.amount : 0.0;
-        data[11] = f.deband?.enabled ? (f.deband.strength || 0.3) : 0.0;
+        const full = graphicsLevel() === 2;  // the light level skips the filters that read many pixels
+        data[9] = full && f.denoise?.enabled ? f.denoise.strength : 0.0;
+        data[10] = full && f.clarity?.enabled ? f.clarity.amount : 0.0;
+        data[11] = full && f.deband?.enabled ? (f.deband.strength || 0.3) : 0.0;
         data[12] = e.enabled ? 1.0 : 0.0;
         data[13] = f.enabled ? 1.0 : 0.0;
         data[15] = 0.0; // time (unused by the shader)
-        data[16] = ENV_PROFILE.isHighEnd ? 1.0 : 0.0;  // qualityMode
+        data[16] = full && ENV_PROFILE.isHighEnd ? 1.0 : 0.0;  // qualityMode
         data[17] = f.performanceMode ? 1.0 : 0.0;  // performanceMode
     }
 
@@ -4365,7 +4661,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
 
     function workerRendererMain() {
         let device, context, gpu, canvas, format;
-        let active = false, generation = 0, frames = 0, maxGap = 0, lastDraw = 0, boxW = 0, boxH = 0, warned = false, statsAt = 0, allowUp = false, fill = false, frameColor = null, frameFormat = null, pending = 0, hitches = 0;
+        let active = false, generation = 0, frames = 0, maxGap = 0, lastDraw = 0, boxW = 0, boxH = 0, light = false, statsAt = 0, allowUp = false, fill = false, frameColor = null, frameFormat = null, pending = 0, hitches = 0;
         const uniforms = new Float32Array(28);
         const fail = (e) => postMessage({ type: 'fail', message: String((e && e.message) || e) });
         const configure = () => context.configure({ device, format, colorSpace: 'srgb', alphaMode: 'opaque' });
@@ -4431,21 +4727,16 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                 probedH = h;
                 probeEdges(frame.clone());
             }
-            const off = gpu.upscaleOff;
-            const [targetW, targetH] = gpuTargetSize(visW, visH, boxW, boxH, allowUp && !off, fill);
+            const [targetW, targetH] = gpuTargetSize(visW, visH, boxW, boxH, allowUp, fill);
             if (canvas.width !== targetW || canvas.height !== targetH) {
                 canvas.width = targetW;
                 canvas.height = targetH;
                 configure();
             }
-            gpuDrawFrame(device, context, gpu, frame, w, h, uniforms, visW, visH, copySizes.get(key));
+            gpuDrawFrame(device, context, gpu, frame, w, h, uniforms, visW, visH, copySizes.get(key), light);
             if (frames % 64 === 0) {
                 frameColor = frame.colorSpace;
                 frameFormat = frame.format;
-            }
-            if (off && !warned) {
-                warned = true;
-                postMessage({ type: 'upscale-off' });
             }
         }
 
@@ -4457,7 +4748,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                     const { value: frame, done } = await reader.read();
                     if (done) break;
                     let error = null, drawn = false;
-                    if (active && mine === generation) {
+                    if (active && mine === generation && gpuFrameArrived(gpu)) {
                         try {
                             draw(frame);
                             drawn = true;
@@ -4465,7 +4756,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                             if (lastDraw) {
                                 maxGap = Math.max(maxGap, now - lastDraw);
                                 // A frame shown more than 1.6 frame intervals after the previous one
-                                if (now - lastDraw > gpu.interval * 1.6) hitches++;
+                                if (now - lastDraw > gpu.load.interval * 1.6) hitches++;
                             }
                             lastDraw = now;
                             frames++;
@@ -4483,6 +4774,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                     } else {
                         frame.close();
                     }
+                    if (gpu.overload) { gpu.overload = false; postMessage({ type: 'overload' }); }
                     if (mine !== generation) { reader.cancel().catch(() => {}); return; }
                     // Transient GPU errors skip a frame; ~90 in a row is a dead pipeline
                     if (error && ++errors >= 90) throw error;
@@ -4499,7 +4791,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                     dev = m.dev;
                     known = new Set(m.sizes);
                     const adapter = await navigator.gpu.requestAdapter(m.adapterOptions);
-                    if (!adapter) throw new Error('no WebGPU adapter');
+                    if (!adapter || adapter.info?.isFallbackAdapter) throw new Error('no GPU behind WebGPU');
                     device = await adapter.requestDevice({ requiredFeatures: adapter.features.has('timestamp-query') ? ['timestamp-query'] : [] });
                     device.lost.then((info) => fail('device lost: ' + info.message));
                     context = canvas.getContext('webgpu');
@@ -4509,6 +4801,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                     postMessage({ type: 'ready' });
                 } else if (m.type === 'uniforms') {
                     uniforms.set(m.data);
+                    light = m.light;
                     gpu.dirty = true;
                     active = m.active;
                     if (!active) lastDraw = 0;
@@ -4520,7 +4813,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                     pump(m.readable, ++generation);
                 } else if (m.type === 'stats') {
                     const now = performance.now();
-                    postMessage({ type: 'stats', frames, maxGap, gpuMs: gpu.gpuMs, ms: now - statsAt, upscaleOff: gpu.upscaleOff, path: gpu.path, hitches,
+                    postMessage({ type: 'stats', frames, maxGap, gpuMs: gpu.gpuMs, ms: now - statsAt, path: gpu.path, hitches,
                         color: frameColor ? [frameColor.primaries, frameColor.transfer, frameColor.matrix, frameColor.fullRange ? 'full' : 'limited', frameFormat].join('/') : '?' });
                     statsAt = now;
                     frames = 0;
@@ -4566,7 +4859,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                 const timer = setTimeout(() => done(false), 4000);
                 try {
                     this.videoElement = videoElement;
-                    const source = `${gpuCreatePipeline}\n${gpuTargetSize}\n${gpuVisibleSize}\n${gpuCheckImport}\n${gpuDrawFrame}\n(${workerRendererMain})()`;
+                    const source = `${gpuCreatePipeline}\n${gpuTargetSize}\n${gpuVisibleSize}\n${gpuCheckImport}\n${gpuLoadMeter}\n${gpuLoadArrival}\n${gpuLoadBudget}\n${gpuLoadSample}\n${gpuFrameArrived}\n${gpuDrawFrame}\n(${workerRendererMain})()`;
                     const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
                     this.worker = new Worker(url);
                     URL.revokeObjectURL(url);
@@ -4589,8 +4882,8 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                             console.log('[Optimizer+] [Render] ' + m.text);
                         } else if (m.type === 'edges') {
                             report('[Optimizer+] [Render] edge rows (brightness~difference to next row): ' + m.text);
-                        } else if (m.type === 'upscale-off') {
-                            showNotification(t('upscaleOffNotif'));
+                        } else if (m.type === 'overload') {
+                            onGraphicsOverload(this);
                         } else if (m.type === 'fail') {
                             if (settled) this._fail(m.message); else done(false);
                         }
@@ -4618,7 +4911,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                         canvas: offscreen,
                         shader: WGSL_SHADER,
                         upscaleShader: WGSL_UPSCALE,
-                        upscale: UPSCALE,
+                        upscale: UPSCALE_ALLOWED,
                         dev: DEV_BUILD,
                         sizes: [...KNOWN_STREAM_SIZES],
                         // Chrome on Windows ignores powerPreference and logs a warning (crbug.com/369219127)
@@ -4657,7 +4950,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
             const s = this._stats;
             if (this.worker) this.worker.postMessage({ type: 'stats' });
             if (!s) return 'starting';
-            return `${Math.round(s.frames * 1000 / s.ms)} fps, max gap ${Math.round(s.maxGap)}ms, late frames ${s.hitches}, gpu ${s.gpuMs.toFixed(1)}ms${s.upscaleOff ? ', upscale stopped' : ''}, path ${s.path}, color ${s.color}`;
+            return `${Math.round(s.frames * 1000 / s.ms)} fps, max gap ${Math.round(s.maxGap)}ms, late frames ${s.hitches}, gpu ${s.gpuMs.toFixed(1)}ms, level ${graphicsLevel()}, path ${s.path}, color ${s.color}`;
         }
 
         _fail(message) {
@@ -4678,7 +4971,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
         }
 
         _post() {
-            if (this.worker) this.worker.postMessage({ type: 'uniforms', data: this._data, active: this.isActive && this._running });
+            if (this.worker) this.worker.postMessage({ type: 'uniforms', data: this._data, light: graphicsLevel() < 2, active: this.isActive && this._running });
             this._sync();
         }
 
@@ -4748,8 +5041,8 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                 // Chrome on Windows ignores powerPreference and logs a warning (crbug.com/369219127)
                 const adapter = await navigator.gpu.requestAdapter(/Win/i.test(navigator.platform)
                     ? {} : { powerPreference: 'high-performance' });
-                if (!adapter) {
-                    console.error('[Optimizer+] No WebGPU adapter found');
+                if (!adapter || adapter.info?.isFallbackAdapter) {
+                    console.error('[Optimizer+] No GPU behind WebGPU');
                     return false;
                 }
                 this.device = await adapter.requestDevice({ requiredFeatures: adapter.features.has('timestamp-query') ? ['timestamp-query'] : [] });
@@ -4850,10 +5143,16 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
             const texH = video.videoHeight || 1080;
             if (!texW || !texH) return;
 
+            if (this._gpu.overload) {
+                this._gpu.overload = false;
+                onGraphicsOverload(this);
+                if (!this._gpu || !this.canvas) return;
+            }
+            if (!gpuFrameArrived(this._gpu)) return;
+
             try {
-                const off = this._gpu.upscaleOff;
                 const [visW, visH] = gpuVisibleSize(texW, texH, KNOWN_STREAM_SIZES);
-                const [targetW, targetH] = gpuTargetSize(visW, visH, this._boxW, this._boxH, UPSCALE && !off, CONFIG.display.stretchMode);
+                const [targetW, targetH] = gpuTargetSize(visW, visH, this._boxW, this._boxH, UPSCALE_ALLOWED, CONFIG.display.stretchMode);
                 if (this.canvas.width !== targetW || this.canvas.height !== targetH) {
                     this.canvas.width = targetW;
                     this.canvas.height = targetH;
@@ -4877,11 +5176,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                         })
                         .catch(() => {});
                 }
-                gpuDrawFrame(this.device, this.context, this._gpu, video, texW, texH, this._uniformData, visW, visH, this._copySizes.get(key));
-                if (off && !this._upscaleWarned) {
-                    this._upscaleWarned = true;
-                    showNotification(t('upscaleOffNotif'));
-                }
+                gpuDrawFrame(this.device, this.context, this._gpu, video, texW, texH, this._uniformData, visW, visH, this._copySizes.get(key), graphicsLevel() < 2);
                 this._failStreak = 0;
 
                 if (video.style.opacity !== '0.01') {
@@ -4916,7 +5211,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
 
             const loop = () => {
                 this.render();
-                if (!this.isActive) {
+                if (!this.isActive || !this.canvas) {
                     this.animationId = null;
                     return;
                 }
@@ -4989,6 +5284,45 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
             if (this._workerRenderer) this._workerRenderer.refreshBox();
         }
 
+        // Back to Boosteroid's own video: no canvas, no shader, no copy of the frames
+        _dropRenderer() {
+            if (this._workerRenderer) this._workerRenderer.destroy();
+            this._gpuRenderer.destroy();
+            this._glRenderer.destroy();
+            this._workerRenderer = null;
+            this._gpuRenderer = new WebGPUVideoRenderer();
+            this._glRenderer = new WebGLVideoRenderer();
+            this._webgpuActive = false;
+            this._webglActive = false;
+        }
+
+        applyGraphicsLevel() {
+            if (graphicsLevel() === 0) this._dropRenderer();
+            else if (this._getActiveRenderer()) this.updateFilterString();
+            else if (this.videoElement) this.applyToVideo(this.videoElement);
+        }
+
+        // The user picks a mode. Picking one, automatic included, forgets the level reached
+        // automatically: the device gets a new try.
+        setGraphicsMode(mode) {
+            CONFIG.display.graphicsMode = mode;
+            autoGraphicsLevel = ENV_PROFILE.isLowEnd ? 1 : 2;
+            Storage.set('graphics_auto', null);
+            graphicsCheckFrom = performance.now() + 3000;
+            this.applyGraphicsLevel();
+            saveConfig(true);
+        }
+
+        // Turning an effect on while the video is raw: draw it again, at the light level
+        wake() {
+            if (graphicsLevel() !== 0) return;
+            this.setGraphicsMode('auto');
+            autoGraphicsLevel = 1;
+            this.applyGraphicsLevel();
+            const select = document.getElementById('optimizer-graphics-mode');
+            if (select) select.value = 'auto';
+        }
+
         describe() {
             const r = this._getActiveRenderer();
             if (!r) return 'render none';
@@ -5007,6 +5341,8 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
         applyToVideo(videoElement) {
             if (!videoElement) return;
             this.videoElement = videoElement;
+
+            if (graphicsLevel() === 0) return;
 
             const activeRenderer = this._getActiveRenderer();
 
@@ -5040,6 +5376,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                 renderer.onFail = fallBack;
                 renderer.init(videoElement).then((ok) => {
                     this._initInProgress = null;
+                    if (graphicsLevel() === 0) return renderer.destroy();
                     if (!ok) return fallBack();
                     this._workerRenderer = renderer;
                     renderer.updateUniforms(CONFIG);
@@ -5054,6 +5391,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                 this._gpuRenderer.init(videoElement)
                     .then((success) => {
                         this._initInProgress = null;
+                        if (graphicsLevel() === 0) return this._dropRenderer();
                         if (success) {
                             this._webgpuActive = true;
                             this._gpuRenderer.updateUniforms(CONFIG);
@@ -5151,6 +5489,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                     if (CONFIG.filters[key]) Object.assign(CONFIG.filters[key], preset.filters[key]);
                 });
             }
+            this.wake();
             this.updateFilterString();
             saveConfig(true);
             console.log('[Optimizer+] Preset "' + (preset.name || presetName) + '" applied');
@@ -5159,6 +5498,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
         toggle(enabled) {
             this.enabled = enabled;
             CONFIG.enhancer.enabled = enabled;
+            if (enabled) this.wake();
             this.updateFilterString();
             saveConfig(true);
         }
@@ -5166,6 +5506,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
         toggleFilters(enabled) {
             this.filtersEnabled = enabled;
             CONFIG.filters.enabled = enabled;
+            if (enabled) this.wake();
             this.updateFilterString();
             saveConfig(true);
         }
@@ -5929,6 +6270,17 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                     </label>
                 </div>
 
+                <!-- Graphics mode -->
+                <div class="menu_switch_block top_20" style="margin-top: 15px;">
+                    <div class="menu_title_group">
+                        <p>${escapeHtml(t('graphicsMode'))}</p>
+                    </div>
+                    <select class="optimizer-select" id="optimizer-graphics-mode" style="width: auto; max-width: 190px;">
+                        ${[['auto', 'Auto'], ['quality', t('graphicsQuality')], ['light', t('graphicsLight')], ['off', t('graphicsOff')]].map(([value, label]) =>
+                            `<option value="${value}" ${CONFIG.display.graphicsMode === value ? 'selected' : ''}>${escapeHtml(label)}</option>`).join('')}
+                    </select>
+                </div>
+
                 <!-- Reset Button -->
                 <div class="menu_switch_block top_20" style="margin-top: 15px;">
                     <button class="optimizer-btn secondary" id="optimizer-reset" style="width: 100%;">
@@ -6122,6 +6474,14 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                     showNotification('Stretch Mode OFF');
                 }
                 videoEnhancer.refreshBox();
+            });
+        }
+
+        const graphicsSelect = document.getElementById('optimizer-graphics-mode');
+        if (graphicsSelect) {
+            graphicsSelect.addEventListener('change', (e) => {
+                videoEnhancer.setGraphicsMode(e.target.value);
+                showNotification(`${t('graphicsMode')}: ${e.target.options[e.target.selectedIndex].text}`);
             });
         }
 
@@ -6340,6 +6700,9 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
         if (stretchModeToggle && CONFIG.display) {
             stretchModeToggle.checked = CONFIG.display.stretchMode;
         }
+
+        const graphicsSelect = document.getElementById('optimizer-graphics-mode');
+        if (graphicsSelect) graphicsSelect.value = CONFIG.display.graphicsMode;
 
         const filtersPerfToggle = document.getElementById('optimizer-filters-performance-toggle');
         if (filtersPerfToggle) {

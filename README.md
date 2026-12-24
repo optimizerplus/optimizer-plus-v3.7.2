@@ -31,7 +31,7 @@ Updates install automatically. No account, no data collection.
 |---|---|
 | **Resolution** | Native, 4K and ultrawide (21:9, 32:9), matched to the resolutions the Boosteroid server accepts |
 | **Codec** | AV1 first when your GPU decodes it in hardware, HEVC or H.264 otherwise |
-| **Upscaling** | AMD FSR 1 (EASU + RCAS) when the stream is smaller than your screen |
+| **Upscaling** | AMD FSR 1 (EASU + RCAS) when the stream is smaller than your screen, or a one-pass light upscale on weak devices and without WebGPU. Automatic, or set by hand under Graphics |
 | **Image filters** | Sharpening, denoise, deband, clarity, vibrance, with Cinematic, Competitive, Comfort and Perfect Quality presets |
 | **Rendering** | WebGPU in a worker on Chrome and Edge, so mouse input never stalls the video. WebGL2 fallback elsewhere |
 | **Network** | Higher receive ceiling, packet retransmission and a tuned jitter buffer. The bitrate is never forced |
@@ -60,7 +60,7 @@ Run in the browser console on boosteroid.com, then reload the page:
 
 | Command | Effect |
 |---------|--------|
-| `localStorage.setItem('optimizer_upscale', '0')` | Turn off FSR upscaling |
+| `localStorage.setItem('optimizer_upscale', '0')` | Turn off upscaling |
 | `localStorage.setItem('optimizer_worker', '0')` | Render on the main thread instead of a worker |
 | `localStorage.setItem('optimizer_playout_ms', '10')` | Playout delay in ms (default 30) |
 | `localStorage.setItem('optimizer_debug', '1')` | Debug logs |
