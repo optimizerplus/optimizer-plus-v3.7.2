@@ -4272,6 +4272,13 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
         return Math.min(Math.max(m.interval, 12), 34);
     }
 
+    // Frames can also be late because the whole computer is busy (another program, the video
+    // decoder). When the GPU's own clock shows that the upscale takes less than a quarter of the
+    // interval, a lighter one would not help, and only the image would get worse.
+    function gpuLoadIsOurs(g) {
+        return !(g.gpuMs > 0 && g.gpuMs < g.load.interval * 0.25);
+    }
+
     // True when more than half the frames were late in three windows of 60 in a row.
     function gpuLoadSample(m, late) {
         m.n++;
@@ -4606,7 +4613,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
         g.pending++;
         const done = () => {
             g.pending--;
-            if (gpuLoadSample(g.load, performance.now() - start > gpuLoadBudget(g.load))) g.overload = true;
+            if (gpuLoadSample(g.load, performance.now() - start > gpuLoadBudget(g.load) && gpuLoadIsOurs(g))) g.overload = true;
         };
         device.queue.onSubmittedWorkDone().then(done, done);
         // Second check, on the GPU's own clock: a frame that takes nearly the whole interval, ten
@@ -4630,7 +4637,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
     function gpuFrameArrived(g) {
         gpuLoadArrival(g.load, performance.now());
         if (g.pending < 3) return true;
-        if (gpuLoadSample(g.load, true)) g.overload = true;
+        if (gpuLoadSample(g.load, gpuLoadIsOurs(g))) g.overload = true;
         return false;
     }
 
@@ -4872,7 +4879,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                 const timer = setTimeout(() => done(false), 4000);
                 try {
                     this.videoElement = videoElement;
-                    const source = `${gpuCreatePipeline}\n${gpuTargetSize}\n${gpuVisibleSize}\n${gpuCheckImport}\n${gpuLoadMeter}\n${gpuLoadArrival}\n${gpuLoadBudget}\n${gpuLoadSample}\n${gpuFrameArrived}\n${gpuDrawFrame}\n(${workerRendererMain})()`;
+                    const source = `${gpuCreatePipeline}\n${gpuTargetSize}\n${gpuVisibleSize}\n${gpuCheckImport}\n${gpuLoadMeter}\n${gpuLoadArrival}\n${gpuLoadBudget}\n${gpuLoadIsOurs}\n${gpuLoadSample}\n${gpuFrameArrived}\n${gpuDrawFrame}\n(${workerRendererMain})()`;
                     const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
                     this.worker = new Worker(url);
                     URL.revokeObjectURL(url);
