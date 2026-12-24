@@ -3358,7 +3358,8 @@ fn applyColor(c: vec3f) -> vec3f {
 
 // Light upscale for weak GPUs: one pass and five reads, straight from the video to the
 // screen, where FSR 1 takes three passes. Catmull-Rom (the four corner reads are left out)
-// plus a sharpen, kept inside the range of the pixels read so it cannot draw halos.
+// plus a sharpen, kept close to the range of the pixels read so halos stay small on hard
+// edges. The strength is set to come close to FSR 1's sharpness.
 @fragment
 fn fs_light(input: VertexOutput) -> @location(0) vec4f {
     let res = u.resolution / vec2f(u.cropX, u.cropY);
@@ -3385,8 +3386,11 @@ fn fs_light(input: VertexOutput) -> @location(0) vec4f {
     let wr = w3.x * w12.y;
     let wb = w12.x * w3.y;
     var color = (n * wn + l * wl + c * wc + r * wr + b * wb) / (wn + wl + wc + wr + wb);
-    color += (c - (n + l + r + b) * 0.25) * u.sharpness * 0.6;
-    color = clamp(color, min(min(min(n, l), min(r, b)), c), max(max(max(n, l), max(r, b)), c));
+    color += (c - (n + l + r + b) * 0.25) * min(u.sharpness * 1.1, 0.55);
+    let low = min(min(min(n, l), min(r, b)), c);
+    let high = max(max(max(n, l), max(r, b)), c);
+    let margin = min((high - low) * 0.2, vec3f(0.04));
+    color = clamp(color, max(low - margin, vec3f(0.0)), min(high + margin, vec3f(1.0)));
     return vec4f(clamp(applyColor(color), vec3f(0.0), vec3f(1.0)), 1.0);
 }
 
@@ -3628,8 +3632,11 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4f {
         float wr = w3.x * w12.y;
         float wb = w12.x * w3.y;
         vec3 color = (n * wn + l * wl + c * wc + r * wr + b * wb) / (wn + wl + wc + wr + wb);
-        color += (c - (n + l + r + b) * 0.25) * u_sharpness * 0.6;
-        return clamp(color, min(min(min(n, l), min(r, b)), c), max(max(max(n, l), max(r, b)), c));
+        color += (c - (n + l + r + b) * 0.25) * min(u_sharpness * 1.1, 0.55);
+        vec3 low = min(min(min(n, l), min(r, b)), c);
+        vec3 high = max(max(max(n, l), max(r, b)), c);
+        vec3 margin = min((high - low) * 0.2, 0.04);
+        return clamp(color, max(low - margin, 0.0), min(high + margin, 1.0));
     }
 
     void main() {
@@ -4210,13 +4217,17 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
     //   1 light:   one-pass upscale (fs_light), colours and sharpness, no heavy filter
     //   0 off:     Boosteroid's own video, no canvas
     // Automatic mode starts at 2 (1 on low-end devices) and steps down when the GPU cannot keep
-    // up. The level reached is kept for a week, so a weak device does not stutter at every start.
+    // up. One overload can come from another program, so FSR 1 is tried again at the next start;
+    // after a second overloaded session in a week the level reached is kept, and a weak device
+    // does not stutter at every start.
     const GRAPHICS_KEEP_MS = 7 * 24 * 3600 * 1000;
-    let autoGraphicsLevel = (() => {
+    const overloads = (() => {
         const saved = Storage.get('graphics_auto', null);
-        const fresh = saved && Date.now() - saved.at < GRAPHICS_KEEP_MS && (saved.level === 0 || saved.level === 1);
-        return fresh ? saved.level : (ENV_PROFILE.isLowEnd ? 1 : 2);
+        const valid = saved && Date.now() - saved.at < GRAPHICS_KEEP_MS && (saved.level === 0 || saved.level === 1);
+        return valid ? { level: saved.level, sessions: saved.sessions || 1 } : { level: null, sessions: 0 };
     })();
+    let overloadCounted = false;
+    let autoGraphicsLevel = overloads.sessions >= 2 ? overloads.level : (ENV_PROFILE.isLowEnd ? 1 : 2);
 
     function graphicsLevel() {
         const mode = CONFIG.display.graphicsMode;
@@ -4235,7 +4246,8 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
         // WebGL2 has a single upscale, so its light level only drops the heavy filters
         const heavy = CONFIG.filters.enabled && ['denoise', 'clarity', 'deband'].some((k) => CONFIG.filters[k].enabled);
         autoGraphicsLevel = autoGraphicsLevel === 2 && (!(renderer instanceof WebGLVideoRenderer) || heavy) ? 1 : 0;
-        Storage.set('graphics_auto', { level: autoGraphicsLevel, at: Date.now() });
+        if (!overloadCounted) { overloadCounted = true; overloads.sessions++; }
+        Storage.set('graphics_auto', { level: autoGraphicsLevel, at: Date.now(), sessions: overloads.sessions });
         // Time for the new level to start before it is judged
         graphicsCheckFrom = performance.now() + 3000;
         console.warn('[Optimizer+] GPU overloaded, graphics level ->', autoGraphicsLevel);
@@ -4597,8 +4609,9 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
             if (gpuLoadSample(g.load, performance.now() - start > gpuLoadBudget(g.load))) g.overload = true;
         };
         device.queue.onSubmittedWorkDone().then(done, done);
-        // Second check, on the GPU's own clock: a frame that takes over half the interval (the
-        // light level may use nearly all of it), ten samples in a row.
+        // Second check, on the GPU's own clock: a frame that takes nearly the whole interval, ten
+        // samples in a row. Not lower: an idle GPU runs at a low clock, so a card that holds
+        // FSR 1 easily can still show half the interval.
         if (timed) {
             g.readBuffer.mapAsync(GPUMapMode.READ).then(() => {
                 const t = new BigInt64Array(g.readBuffer.getMappedRange());
@@ -4606,7 +4619,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                 g.readBuffer.unmap();
                 if (ms < 0 || ms > 1000) return;
                 g.gpuMs = ms;
-                g.slow = ms > g.load.interval * (light ? 0.9 : 0.5) ? g.slow + 1 : 0;
+                g.slow = ms > g.load.interval * 0.9 ? g.slow + 1 : 0;
                 if (g.slow >= 10) { g.slow = 0; g.overload = true; }
             }).catch(() => {});
         }
@@ -5308,6 +5321,8 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
             CONFIG.display.graphicsMode = mode;
             autoGraphicsLevel = ENV_PROFILE.isLowEnd ? 1 : 2;
             Storage.set('graphics_auto', null);
+            overloads.sessions = 0;
+            overloadCounted = false;
             graphicsCheckFrom = performance.now() + 3000;
             this.applyGraphicsLevel();
             saveConfig(true);
