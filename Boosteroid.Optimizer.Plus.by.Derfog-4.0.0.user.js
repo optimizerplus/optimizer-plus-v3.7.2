@@ -2289,12 +2289,6 @@
         }
         deepMerge(CONFIG, pickPersisted(savedConfig));
 
-        // Neutral saved values (1.0) fall back to the defaults. An enhancer turned off (Reset)
-        // stays off until the user turns it back on.
-        if (CONFIG.enhancer.contrast === 1.0) CONFIG.enhancer.contrast = 1.08;
-        if (CONFIG.enhancer.saturation === 1.0) CONFIG.enhancer.saturation = 1.05;
-        if (CONFIG.enhancer.brightness === 1.0) CONFIG.enhancer.brightness = 1.02;
-
         // Stretch mode never persists across page loads
         if (CONFIG.display) {
             CONFIG.display.stretchMode = false;
@@ -2329,6 +2323,30 @@
         }, 6000);
     }
 
+    // Boosteroid divides devicePixelRatio by outerWidth / innerWidth to cancel the page zoom.
+    // The browser's own ratio includes the zoom, so the spoofed one must too. Without it a
+    // zoomed page or an open side bar asked for less than the chosen size (3360 for 3840).
+    function pageZoom() {
+        const zoom = window.outerWidth / window.innerWidth;
+        return !/Android/i.test(navigator.userAgent) && zoom > 0 && Number.isFinite(zoom) ? zoom : 1;
+    }
+
+    function zoomedRatio(ratio) {
+        const zoom = pageZoom(), zoomed = ratio * zoom;
+        // The division has to give the exact ratio back: 3839.9999 could be cut to 3839
+        return [zoomed, zoomed * (1 + Number.EPSILON), zoomed * (1 - Number.EPSILON)].find((r) => r / zoom === ratio) || zoomed;
+    }
+
+    function displayScaleIgnored() {
+        try {
+            const pref = localStorage.getItem('use-display-scale-preferences');
+            return pref === null ? localStorage.getItem('use-monitor-resolution') === 'true' : pref === 'false';
+        } catch (e) { return false; }
+    }
+
+    // Boosteroid may keep the size it read at the start, so this never goes back to false
+    let _resolutionSpoofed = false;
+
     function hookResolution() {
         // Auto mode never spoofs above native: a 4K spoof on a 1080p screen offsets the
         // mouse, wastes bandwidth and decodes 4K for nothing.
@@ -2354,9 +2372,15 @@
         const pixelRatio = width / _realScreen.width;
         // Rounded up: the server snaps a size it does not know down to the next one
         const cssHeight = Math.ceil(height / pixelRatio - 1e-6);
+        _resolutionSpoofed = true;
+        // With Boosteroid's "display scale" setting off, devicePixelRatio is ignored: the
+        // screen itself has to carry the size
+        const scaleIgnored = displayScaleIgnored();
+        const screenW = scaleIgnored ? width : _realScreen.width;
+        const screenH = scaleIgnored ? height : cssHeight;
 
         try {
-            const spoofedDims = { width: _realScreen.width, height: cssHeight, availWidth: _realScreen.width, availHeight: cssHeight };
+            const spoofedDims = { width: screenW, height: screenH, availWidth: screenW, availHeight: screenH };
             for (const [prop, value] of Object.entries(spoofedDims)) {
                 try {
                     Object.defineProperty(window.screen, prop, { get: () => value, configurable: true });
@@ -2364,11 +2388,11 @@
             }
 
             Object.defineProperty(windowCtx, 'devicePixelRatio', {
-                get: () => pixelRatio,
+                get: () => zoomedRatio(pixelRatio),
                 configurable: true
             });
 
-            console.log(`[Optimizer+] Manual resolution ${width}x${height}: screen ${_realScreen.width}x${cssHeight} @${+pixelRatio.toFixed(4)}x`);
+            console.log(`[Optimizer+] Manual resolution ${width}x${height}: screen ${screenW}x${screenH} @${+pixelRatio.toFixed(4)}x`);
         } catch (e) {
             console.error('[Optimizer+] Resolution hook error:', e);
         }
@@ -2716,7 +2740,6 @@
 
             const createWrappedPC = function (config, constraints) {
                 if (config) {
-                    config.iceCandidatePoolSize = config.iceCandidatePoolSize || 10;
                     config.bundlePolicy = 'max-bundle';
                     config.rtcpMuxPolicy = 'require';
                 }
@@ -2991,6 +3014,25 @@
 
     }
 
+    // Boosteroid multiplies every mouse move by requested width / width of the picture on the page.
+    // On a real 4K screen that gives back the mouse's own counts. With 4K chosen on a 1080p
+    // screen every count was sent as 2: a mouse twice as fast, which can only aim in steps of 2,
+    // and 0.67 at 720p. In-game relative moves use the real screen instead, so aiming feels the
+    // same at every resolution. The visible cursor keeps Boosteroid's scale.
+    // Kill switch: localStorage.setItem('optimizer_mousescale', '0') + reload.
+    function hookMouseScale() {
+        try { if (localStorage.getItem('optimizer_mousescale') === '0') return; } catch (e) { /* storage blocked: keep on */ }
+        if (typeof CursorModeManager !== 'object' || typeof EventHandler.resolveMouseMovement !== 'function' ||
+            typeof CursorModeManager.shouldUseLowLatencyRelativeMouseMove !== 'function') return;
+        const resolve = EventHandler.resolveMouseMovement;
+        EventHandler.resolveMouseMovement = (event, metrics) => {
+            if (!_resolutionSpoofed || !(metrics.cssWidth > 0) || !CursorModeManager.shouldUseLowLatencyRelativeMouseMove()) return resolve(event, metrics);
+            const dpr = _realDprDescriptor?.get ? _realDprDescriptor.get.call(window) : _realScreen.pixelRatio;
+            const scale = _realScreen.width * dpr / pageZoom() / metrics.cssWidth;
+            return resolve(event, { ...metrics, movementScaleX: scale, movementScaleY: scale });
+        };
+    }
+
     // Raw mouse: Chrome holds mousemove until the next frame (up to 16 ms at 60 Hz), while
     // pointerrawupdate fires as soon as the mouse reports. In-game relative mode only (shooters):
     // there Boosteroid's in-stream menu bridge is off and every move goes to the game.
@@ -3000,6 +3042,9 @@
 
     function hookRawMouse() {
         try { if (localStorage.getItem('optimizer_rawmouse') === '0') return; } catch (e) { /* storage blocked: keep on */ }
+        // Older Firefox gives wrong movementX/Y on pointerrawupdate: moves lost or too fast
+        const firefox = +(navigator.userAgent.match(/Firefox\/(\d+)/) || [])[1];
+        if (firefox < (/Windows/.test(navigator.userAgent) ? 154 : 148)) return;
         if (!('onpointerrawupdate' in window) || typeof CursorModeManager !== 'object' ||
             typeof CursorModeManager.shouldUseLowLatencyRelativeMouseMove !== 'function') return;
         const update = EventHandler.updatePosition;
@@ -3049,6 +3094,7 @@
         // Chrome already delivers at most one mousemove per frame, so that wait only adds delay.
         document.addEventListener('DOMContentLoaded', () => {
             try {
+                if (typeof EventHandler === 'object') hookMouseScale();
                 if (typeof EventHandler === 'object' && EventHandler.lowLatencyMouseMoveDelayMs > 0) {
                     EventHandler.lowLatencyMouseMoveDelayMs = 0;
                     console.log('[Optimizer+] Mouse send delay 8 ms -> 0 ms');
@@ -4854,6 +4900,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
             this.onFail = null;
             this._running = false;
             this._hasFrame = false;
+            this._ready = false;
             this._track = null;
             this._data = new Float32Array(28);
             this._rebind = () => { try { this._bind(); } catch (e) { this._fail(e.message); } };
@@ -4870,24 +4917,31 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
         init(videoElement) {
             return new Promise((resolve) => {
                 let settled = false;
-                const done = (ok) => {
+                const done = (ok, reason) => {
                     if (settled) return;
                     settled = true;
                     clearTimeout(timer);
-                    if (!ok) this.destroy();
+                    if (!ok) {
+                        console.warn('[Optimizer+] Worker renderer not started, using the main thread:', reason);
+                        this.destroy();
+                    }
                     resolve(ok);
                 };
-                const timer = setTimeout(() => done(false), 4000);
+                // The first GPU start after the browser opens can take several seconds, longer
+                // on a slow PC. Boosteroid's own video shows meanwhile. Giving up means the
+                // slower main-thread renderer until the next reload.
+                const timer = setTimeout(() => done(false, 'no answer after 20 s'), 20000);
                 try {
                     this.videoElement = videoElement;
                     const source = `${gpuCreatePipeline}\n${gpuTargetSize}\n${gpuVisibleSize}\n${gpuCheckImport}\n${gpuLoadMeter}\n${gpuLoadArrival}\n${gpuLoadBudget}\n${gpuLoadIsOurs}\n${gpuLoadSample}\n${gpuFrameArrived}\n${gpuDrawFrame}\n(${workerRendererMain})()`;
                     const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
                     this.worker = new Worker(url);
                     URL.revokeObjectURL(url);
-                    this.worker.onerror = (e) => (settled ? this._fail(e.message) : done(false));
+                    this.worker.onerror = (e) => (settled ? this._fail(e.message) : done(false, e.message));
                     this.worker.onmessage = ({ data: m }) => {
                         if (m.type === 'ready') {
-                            try { this._bind(); done(true); } catch (e) { done(false); }
+                            this._ready = true;
+                            try { this._bind(); done(true); } catch (e) { done(false, e.message); }
                         } else if (m.type === 'frame') {
                             this._hasFrame = true;
                             this._sync();
@@ -4906,7 +4960,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                         } else if (m.type === 'overload') {
                             onGraphicsOverload(this);
                         } else if (m.type === 'fail') {
-                            if (settled) this._fail(m.message); else done(false);
+                            if (settled) this._fail(m.message); else done(false, m.message);
                         }
                     };
 
@@ -4946,14 +5000,16 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                         this.refreshBox();
                     });
                 } catch (e) {
-                    done(false);
+                    done(false, e.message);
                 }
             });
         }
 
         _bind() {
             const track = this.videoElement?.srcObject?.getVideoTracks?.()[0];
-            if (!this.worker || !track || track === this._track || track.readyState !== 'live') return;
+            // 'loadedmetadata' can fire while the worker still starts its GPU: frames sent then
+            // would make it fail, so the stream is only handed over once it is ready
+            if (!this._ready || !this.worker || !track || track === this._track || track.readyState !== 'live') return;
             this._track = track;
             this._hasFrame = false;
             this._sync();
