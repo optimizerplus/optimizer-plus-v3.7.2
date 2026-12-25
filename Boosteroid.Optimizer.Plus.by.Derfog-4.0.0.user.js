@@ -196,7 +196,8 @@
 
         display: {
             stretchMode: false,         // Stretch the video to remove black bars
-            graphicsMode: 'auto',       // 'auto' | 'quality' | 'light' | 'off', see graphicsLevel()
+            graphicsMode: 'auto',       // 'auto' | 'quality' | 'gsr' | 'light' | 'off', see graphicsLevel()
+            autoStream: true,           // Lower FPS, then bitrate, while the decoder cannot keep up (see decoderBrake)
         },
 
         language: 'auto'
@@ -721,6 +722,10 @@
                 graphicsOff: 'Off (original video)',
                 graphicsLightNotif: 'Light upscaling on: smoother on this device',
                 graphicsOffNotif: 'Image effects paused: this device cannot keep up',
+                autoStream: 'Ease the stream if this device cannot keep up',
+                autoStreamFps: 'Video decoder overloaded: stream lowered to 60 FPS',
+                autoStreamRate: 'Video decoder overloaded: bitrate lowered to {n} Mbps',
+                autoStreamBack: 'Decoder is fine again: your stream settings are back',
                 active: 'Active',
                 resolution: 'Resolution',
                 targetResolution: 'Target Resolution',
@@ -766,6 +771,10 @@
                 graphicsOff: 'Désactivé (vidéo d\'origine)',
                 graphicsLightNotif: 'Upscale léger activé : plus fluide sur cet appareil',
                 graphicsOffNotif: 'Effets d\'image en pause : cet appareil ne suit pas',
+                autoStream: 'Alléger le flux si l\'appareil ne suit pas',
+                autoStreamFps: 'Décodeur vidéo surchargé : flux abaissé à 60 FPS',
+                autoStreamRate: 'Décodeur vidéo surchargé : débit abaissé à {n} Mbps',
+                autoStreamBack: 'Le décodeur suit de nouveau : tes réglages de flux sont rétablis',
                 active: 'Actif',
                 resolution: 'Résolution',
                 targetResolution: 'Résolution cible',
@@ -811,6 +820,10 @@
                 graphicsOff: 'Aus (Originalvideo)',
                 graphicsLightNotif: 'Leichtes Upscaling aktiv: flüssiger auf diesem Gerät',
                 graphicsOffNotif: 'Bildeffekte pausiert: Gerät ist überlastet',
+                autoStream: 'Stream drosseln, wenn das Gerät nicht mitkommt',
+                autoStreamFps: 'Videodecoder überlastet: Stream auf 60 FPS gesenkt',
+                autoStreamRate: 'Videodecoder überlastet: Bitrate auf {n} Mbps gesenkt',
+                autoStreamBack: 'Decoder läuft wieder: deine Stream-Einstellungen sind zurück',
                 active: 'Aktiv',
                 resolution: 'Auflösung',
                 targetResolution: 'Zielauflösung',
@@ -846,6 +859,10 @@
                 graphicsOff: 'Desactivado (vídeo original)',
                 graphicsLightNotif: 'Escalado ligero activado: más fluido en este equipo',
                 graphicsOffNotif: 'Efectos de imagen en pausa: el equipo no da abasto',
+                autoStream: 'Aligerar la transmisión si el equipo no da abasto',
+                autoStreamFps: 'Decodificador saturado: transmisión bajada a 60 FPS',
+                autoStreamRate: 'Decodificador saturado: bitrate bajado a {n} Mbps',
+                autoStreamBack: 'El decodificador ya va bien: tus ajustes de transmisión han vuelto',
                 active: 'Activo',
                 resolution: 'Resolución',
                 targetResolution: 'Resolución objetivo',
@@ -881,6 +898,10 @@
                 graphicsOff: 'Disattivata (video originale)',
                 graphicsLightNotif: 'Upscaling leggero attivo: più fluido su questo dispositivo',
                 graphicsOffNotif: 'Effetti immagine in pausa: dispositivo sovraccarico',
+                autoStream: 'Alleggerisci lo stream se il dispositivo non regge',
+                autoStreamFps: 'Decoder video sovraccarico: stream ridotto a 60 FPS',
+                autoStreamRate: 'Decoder video sovraccarico: bitrate ridotto a {n} Mbps',
+                autoStreamBack: 'Il decoder regge di nuovo: impostazioni dello stream ripristinate',
                 active: 'Attivo',
                 resolution: 'Risoluzione',
                 targetResolution: 'Risoluzione target',
@@ -916,6 +937,10 @@
                 graphicsOff: 'Desligado (vídeo original)',
                 graphicsLightNotif: 'Upscaling leve ativado: mais fluido neste aparelho',
                 graphicsOffNotif: 'Efeitos de imagem em pausa: aparelho sobrecarregado',
+                autoStream: 'Aliviar a transmissão se o aparelho não acompanhar',
+                autoStreamFps: 'Decodificador sobrecarregado: transmissão reduzida para 60 FPS',
+                autoStreamRate: 'Decodificador sobrecarregado: bitrate reduzido para {n} Mbps',
+                autoStreamBack: 'Decodificador normal de novo: suas configurações voltaram',
                 active: 'Ativo',
                 resolution: 'Resolução',
                 targetResolution: 'Resolução alvo',
@@ -951,6 +976,10 @@
                 graphicsOff: 'Выкл. (исходное видео)',
                 graphicsLightNotif: 'Включён лёгкий апскейл: плавнее на этом устройстве',
                 graphicsOffNotif: 'Эффекты приостановлены: устройство перегружено',
+                autoStream: 'Облегчать поток, если устройство не справляется',
+                autoStreamFps: 'Видеодекодер перегружен: поток снижен до 60 FPS',
+                autoStreamRate: 'Видеодекодер перегружен: битрейт снижен до {n} Мбит/с',
+                autoStreamBack: 'Декодер снова справляется: ваши настройки потока возвращены',
                 active: 'Активен',
                 resolution: 'Разрешение',
                 targetResolution: 'Целевое разрешение',
@@ -986,6 +1015,10 @@
                 graphicsOff: 'Wył. (oryginalne wideo)',
                 graphicsLightNotif: 'Włączono lekki upscaling: płynniej na tym urządzeniu',
                 graphicsOffNotif: 'Efekty obrazu wstrzymane: urządzenie przeciążone',
+                autoStream: 'Odciąż strumień, gdy urządzenie nie nadąża',
+                autoStreamFps: 'Dekoder wideo przeciążony: strumień obniżony do 60 FPS',
+                autoStreamRate: 'Dekoder wideo przeciążony: bitrate obniżony do {n} Mbps',
+                autoStreamBack: 'Dekoder znów nadąża: przywrócono ustawienia strumienia',
                 active: 'Aktywny',
                 resolution: 'Rozdzielczość',
                 targetResolution: 'Docelowa rozdzielczość',
@@ -1021,6 +1054,10 @@
                 graphicsOff: 'Вимк. (оригінальне відео)',
                 graphicsLightNotif: 'Увімкнено легкий апскейл: плавніше на цьому пристрої',
                 graphicsOffNotif: 'Ефекти призупинено: пристрій перевантажено',
+                autoStream: 'Полегшувати потік, якщо пристрій не встигає',
+                autoStreamFps: 'Відеодекодер перевантажено: потік знижено до 60 FPS',
+                autoStreamRate: 'Відеодекодер перевантажено: бітрейт знижено до {n} Мбіт/с',
+                autoStreamBack: 'Декодер знову встигає: ваші налаштування потоку повернуто',
                 active: 'Активний',
                 resolution: 'Роздільна здатність',
                 targetResolution: 'Цільова роздільна здатність',
@@ -1056,6 +1093,10 @@
                 graphicsOff: 'Kapalı (orijinal video)',
                 graphicsLightNotif: 'Hafif ölçekleme açık: bu cihazda daha akıcı',
                 graphicsOffNotif: 'Görüntü efektleri duraklatıldı: cihaz aşırı yüklü',
+                autoStream: 'Cihaz yetişemezse yayını hafiflet',
+                autoStreamFps: 'Video çözücü aşırı yüklü: yayın 60 FPS\'ye düşürüldü',
+                autoStreamRate: 'Video çözücü aşırı yüklü: bit hızı {n} Mbps\'ye düşürüldü',
+                autoStreamBack: 'Çözücü yeniden yetişiyor: yayın ayarların geri geldi',
                 active: 'Aktif',
                 resolution: 'Çözünürlük',
                 targetResolution: 'Hedef çözünürlük',
@@ -1091,6 +1132,10 @@
                 graphicsOff: 'Vypnuto (původní video)',
                 graphicsLightNotif: 'Lehký upscaling zapnut: plynulejší na tomto zařízení',
                 graphicsOffNotif: 'Obrazové efekty pozastaveny: zařízení je přetížené',
+                autoStream: 'Odlehčit stream, když zařízení nestíhá',
+                autoStreamFps: 'Dekodér videa je přetížený: stream snížen na 60 FPS',
+                autoStreamRate: 'Dekodér videa je přetížený: datový tok snížen na {n} Mbps',
+                autoStreamBack: 'Dekodér opět stíhá: tvoje nastavení streamu je zpět',
                 active: 'Aktivní',
                 resolution: 'Rozlišení',
                 targetResolution: 'Cílové rozlišení',
@@ -1126,6 +1171,10 @@
                 graphicsOff: 'Ki (eredeti videó)',
                 graphicsLightNotif: 'Könnyű felskálázás bekapcsolva: simább ezen az eszközön',
                 graphicsOffNotif: 'Képeffektek szüneteltetve: az eszköz túlterhelt',
+                autoStream: 'Könnyebb stream, ha az eszköz nem bírja',
+                autoStreamFps: 'A videódekóder túlterhelt: a stream 60 FPS-re csökkent',
+                autoStreamRate: 'A videódekóder túlterhelt: a bitráta {n} Mbps-ra csökkent',
+                autoStreamBack: 'A dekóder újra bírja: a stream beállításaid visszaálltak',
                 active: 'Aktív',
                 resolution: 'Felbontás',
                 targetResolution: 'Cél felbontás',
@@ -1161,6 +1210,10 @@
                 graphicsOff: 'Oprit (video original)',
                 graphicsLightNotif: 'Upscaling ușor activat: mai fluid pe acest dispozitiv',
                 graphicsOffNotif: 'Efecte de imagine în pauză: dispozitiv supraîncărcat',
+                autoStream: 'Ușurează streamul dacă dispozitivul nu face față',
+                autoStreamFps: 'Decodor video supraîncărcat: stream redus la 60 FPS',
+                autoStreamRate: 'Decodor video supraîncărcat: bitrate redus la {n} Mbps',
+                autoStreamBack: 'Decodorul face față din nou: setările streamului au revenit',
                 active: 'Activ',
                 resolution: 'Rezoluție',
                 targetResolution: 'Rezoluție țintă',
@@ -1196,6 +1249,10 @@
                 graphicsOff: 'Vypnuté (pôvodné video)',
                 graphicsLightNotif: 'Ľahký upscaling zapnutý: plynulejšie na tomto zariadení',
                 graphicsOffNotif: 'Obrazové efekty pozastavené: zariadenie je preťažené',
+                autoStream: 'Odľahčiť stream, keď zariadenie nestíha',
+                autoStreamFps: 'Dekodér videa je preťažený: stream znížený na 60 FPS',
+                autoStreamRate: 'Dekodér videa je preťažený: dátový tok znížený na {n} Mbps',
+                autoStreamBack: 'Dekodér opäť stíha: tvoje nastavenia streamu sú späť',
                 active: 'Aktívny',
                 resolution: 'Rozlíšenie',
                 targetResolution: 'Cieľové rozlíšenie',
@@ -1231,6 +1288,10 @@
                 graphicsOff: 'Av (originalvideo)',
                 graphicsLightNotif: 'Lätt uppskalning på: jämnare på den här enheten',
                 graphicsOffNotif: 'Bildeffekter pausade: enheten är överbelastad',
+                autoStream: 'Lätta strömmen om enheten inte hinner med',
+                autoStreamFps: 'Videoavkodaren är överbelastad: strömmen sänkt till 60 FPS',
+                autoStreamRate: 'Videoavkodaren är överbelastad: bithastigheten sänkt till {n} Mbps',
+                autoStreamBack: 'Avkodaren hinner med igen: dina ströminställningar är tillbaka',
                 active: 'Aktiv',
                 resolution: 'Upplösning',
                 targetResolution: 'Målupplösning',
@@ -2624,6 +2685,135 @@
         report('[Optimizer+] [Render] ' + line);
     }
 
+    // DECODER BRAKE - when the video decoder is slower than the stream, no frame is dropped: they
+    // queue and the delay grows by seconds. Boosteroid's own live commands lower the FPS, then the
+    // bitrate, so the queue drains. Never touches the player's saved choices, gives them back when
+    // the decoder has room again, and leaves alone a setting the player changes during the game.
+    // Off switch: Options in the in-game menu.
+    const decoderBrake = {
+        fps: false,         // stream held at 60 FPS
+        fpsHeld: false,     // the server did lower it
+        fpsUseless: false,
+        mbps: 0,            // bitrate limit sent, 0 = none
+        rateSteps: 0,
+        rateFrom: 0,        // decode time before the last bitrate step
+        rateUseless: false, // a lower bitrate did not speed the decoder up
+        slow: 0,            // samples in a row, one every 5 s
+        calm: 0,
+        settle: 0,          // samples ignored after a change
+        wait: 24,           // calm samples before going back up: 2 min, doubled at each relapse
+        raisedAt: -Infinity,
+        fpsByPlayer: false,
+        rateByPlayer: false,
+        told: false,
+
+        send(action, value) {
+            SessionHandler.sendEvents({ type: 'stream', action, value });
+        },
+
+        notify(text) {
+            showNotification(`${text} (${t('options')} > ${t('autoStream')})`);
+        },
+
+        // s: { decodeMs, received, decoded (per second), mbps }
+        sample(s) {
+            if (document.hidden || !(s.received > 5)) { this.slow = this.calm = 0; return; }
+            if (this.settle > 0) { this.settle--; return; }
+            // Still at 120: the server ignored the request (do not insist), or went back to 120
+            // later on its own (reconnection)
+            if (this.fps && s.received > 75) {
+                if (!this.fpsHeld) this.fpsUseless = true;
+                this.fps = false;
+            } else if (this.fps) this.fpsHeld = true;
+            const interval = 1000 / Math.max(s.received, 30);
+            // A slow decode alone is not enough: hardware decoders may work on several frames at once
+            const behind = s.decodeMs > interval && (s.decoded < s.received * 0.95 || s.decodeMs > interval * 3);
+            this.slow = behind ? this.slow + 1 : 0;
+            if (this.slow >= 3) return this.lower(s);
+            if (!this.fps && !this.mbps) return;
+            // Room for what comes back: twice the frames, or a heavier stream
+            const roomy = s.decodeMs < (this.mbps ? interval * 0.6 : 1000 / 120 * 0.8);
+            this.calm = roomy ? this.calm + 1 : 0;
+            if (this.calm >= this.wait) this.raise();
+        },
+
+        lower(s) {
+            this.slow = this.calm = 0;
+            const usable = CONFIG.display.autoStream && typeof SessionHandler === 'object' && typeof SessionHandler.sendEvents === 'function';
+            // Overloaded again soon after going back up: wait longer next time (30 min at most)
+            if (performance.now() - this.raisedAt < 120000) this.wait = Math.min(this.wait * 2, 360);
+            // Most hardware decoders depend on the picture size, not on the bitrate: when a step
+            // gained less than 10%, give the quality back
+            if (this.mbps && s.decodeMs > this.rateFrom * 0.9) {
+                this.restoreRate();
+                this.rateUseless = true;
+            }
+            const next = Math.round(Math.min(this.mbps || Infinity, s.mbps) * 0.65);
+            if (usable && !this.fps && !this.fpsByPlayer && !this.fpsUseless && s.received > 75) {
+                this.fps = true;
+                this.fpsHeld = false;
+                this.send('framerate_max', 60);
+                this.notify(t('autoStreamFps'));
+            } else if (usable && !this.rateByPlayer && !this.rateUseless && this.rateSteps < 3 && next >= 5) {
+                this.mbps = next;
+                this.rateFrom = s.decodeMs;
+                this.rateSteps++;
+                this.send('bitrate_max', next * 1000000);
+                this.notify(t('autoStreamRate', { n: next }));
+            } else {
+                if (!this.told) showNotification(t('decoderOverloadNotif'));
+                this.told = true;
+                return;
+            }
+            this.settle = 3;
+            console.warn(`[Optimizer+] Decoder overloaded (${s.decodeMs.toFixed(1)} ms, ${Math.round(s.decoded)}/${Math.round(s.received)} fps): ${this.fps ? '60 FPS' : ''} ${this.mbps ? this.mbps + ' Mbps' : ''}`);
+        },
+
+        // Gives back the last thing taken: bitrate first, then FPS
+        raise() {
+            this.calm = this.slow = 0;
+            this.settle = 3;
+            this.raisedAt = performance.now();
+            if (this.mbps) this.restoreRate(); else this.restoreFps();
+            if (!this.mbps && !this.fps) this.notify(t('autoStreamBack'));
+        },
+
+        restoreRate() {
+            this.mbps = this.rateSteps = 0;
+            // Same call as Boosteroid's menu, with the player's saved limit (none: 0)
+            if (typeof menu === 'object') menu.sendBitrateMax(menu.resolveBitrateValue({ fallbackToMobileDefault: true }));
+        },
+
+        restoreFps() {
+            this.fps = false;
+            this.send('framerate_max', 120);
+        },
+
+        // Setting switched off: the player's own values at once
+        release() {
+            if (this.mbps) this.restoreRate();
+            if (this.fps) this.restoreFps();
+            this.slow = this.calm = 0;
+            this.told = false;
+        },
+
+        // The player picks FPS or bitrate in Boosteroid's menu: their choice wins until the next
+        // page load. Boosteroid sends the new bitrate itself, but not "120" when it believes the
+        // stream is already at 120.
+        watchPlayer() {
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest?.('.wrap-fps') || !+e.target.innerText) return;
+                if (this.fps) this.restoreFps();
+                this.fpsByPlayer = true;
+            }, true);
+            document.addEventListener('change', (e) => {
+                if (e.target.id !== 'bitrate-range' && e.target.id !== 'bitrate-input') return;
+                this.mbps = this.rateSteps = 0;
+                this.rateByPlayer = true;
+            }, true);
+        },
+    };
+
     function reportStreamStats(pc) {
         if (DEV_BUILD) { try { reportGeometry(); } catch (e) { report('[Optimizer+] [Render] ' + e.message); } }
         pc.getStats().then((stats) => {
@@ -2649,10 +2839,8 @@
             const n = pc._optReports = (pc._optReports || 0) + 1;
             const changed = v.frameHeight !== p.frameHeight || Math.abs((v.framesPerSecond || 0) - (p.framesPerSecond || 0)) > 15;
             const degraded = d('framesDropped') > decoded * 0.05 || d('freezeCount') > 0 || d('packetsLost') > 50;
-            // Decoding slower than the frame rate, three samples in a row: tell the user why it stutters
             const decodeMs = decoded > 0 ? d('totalDecodeTime') / decoded * 1000 : 0;
-            pc._optSlowDecode = decodeMs > 1000 / Math.max(v.framesPerSecond || 60, 30) ? (pc._optSlowDecode || 0) + 1 : 0;
-            if (pc._optSlowDecode === 3) showNotification(t('decoderOverloadNotif'));
+            decoderBrake.sample({ decodeMs, received: d('framesReceived') / dt, decoded: decoded / dt, mbps: d('bytesReceived') * 8 / dt / 1e6 });
 
             if (DEV_BUILD && (!displayHz || n <= 3)) sampleDisplayHz();
             // Asked on every tick, so a printed render sample is 5 s of frames, 5 s old at most
@@ -3103,6 +3291,35 @@
         console.log('[Optimizer+] Raw mouse input on (pointerrawupdate)');
     }
 
+    // Gamepad: Boosteroid reads the pads once per displayed frame, so a button press waits up to
+    // 16 ms at 60 Hz. Read them every 4 ms instead, which is as often as browsers refresh them.
+    // Only changes are sent. Hidden page: back to frames, which the browser pauses.
+    // Kill switch: localStorage.setItem('optimizer_gamepad', '0') + reload.
+    const GAMEPAD_READ_MS = 4;
+
+    function hookGamepad() {
+        try { if (localStorage.getItem('optimizer_gamepad') === '0') return; } catch (e) { /* storage blocked: keep on */ }
+        if (typeof GamepadController !== 'object' || typeof GamepadController.updateStatus !== 'function' ||
+            typeof GamepadController.hasActiveControllers !== 'function' ||
+            typeof GamepadController.scheduleUpdate !== 'function' || typeof GamepadController.cancelUpdate !== 'function') return;
+        let timer = null, frame = null;
+        const read = () => {
+            GamepadController.cancelUpdate();
+            GamepadController.updateStatus();   // schedules the next read
+        };
+        GamepadController.scheduleUpdate = () => {
+            if (timer !== null || frame !== null || !GamepadController.hasActiveControllers()) return;
+            if (document.hidden) frame = requestAnimationFrame(read);
+            else timer = setTimeout(read, GAMEPAD_READ_MS);
+        };
+        GamepadController.cancelUpdate = () => {
+            if (timer !== null) clearTimeout(timer);
+            if (frame !== null) cancelAnimationFrame(frame);
+            timer = frame = null;
+        };
+        console.log('[Optimizer+] Gamepad read every 4 ms');
+    }
+
     // HOOK PERFORMANCE
 
     function hookPerformance() {
@@ -3126,6 +3343,8 @@
         // Boosteroid's catch-events.js holds in-game mouse moves for 8 ms before sending them.
         // Chrome already delivers at most one mousemove per frame, so that wait only adds delay.
         document.addEventListener('DOMContentLoaded', () => {
+            try { hookGamepad(); } catch (e) { /* page without Boosteroid's gamepad handler */ }
+            decoderBrake.watchPlayer();
             try {
                 if (typeof EventHandler === 'object') {
                     hookMouseScale();
@@ -3313,7 +3532,7 @@ fn adjustVibrance(color: vec3f, v: f32) -> vec3f {
 fn toLinear(c: vec3f) -> vec3f { return pow(max(c, vec3f(0.0)), vec3f(2.2)); }
 fn toGamma(c: vec3f) -> vec3f { return pow(max(c, vec3f(0.0)), vec3f(1.0 / 2.2)); }
 
-// CAS (AMD FidelityFX). 5 taps; 9 taps when qualityMode = 1.
+// CAS (AMD FidelityFX, MIT, licence above WGSL_UPSCALE). 5 taps; 9 taps when qualityMode = 1.
 fn sharpen(uv: vec2f, res: vec2f, amount: f32) -> vec3f {
     let px = vec2f(1.0) / res;
     let b = vtex(uv + vec2f(0.0, -px.y)).rgb;
@@ -4012,7 +4231,7 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4f {
             gl.uniform1f(this.uniforms.u_gamma, f.gamma?.enabled ? f.gamma.value : 1.0);
             gl.uniform1f(this.uniforms.u_exposure, f.exposure?.enabled ? f.exposure.value : 0.0);
             gl.uniform1f(this.uniforms.u_vibrance, f.vibrance?.enabled ? f.vibrance.amount : 0.0);
-            const full = graphicsLevel() === 2;  // the light level skips the filters that read many pixels
+            const full = graphicsLevel() === 3;  // the lighter levels skip the filters that read many pixels
             gl.uniform1f(this.uniforms.u_denoise, full && f.denoise?.enabled ? f.denoise.strength : 0.0);
             gl.uniform1f(this.uniforms.u_clarity, full && f.clarity?.enabled ? f.clarity.amount : 0.0);
             gl.uniform1f(this.uniforms.u_deband, full && f.deband?.enabled ? (f.deband.strength || 0.3) : 0.0);
@@ -4146,6 +4365,62 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4f {
         }
     }
 
+    // THIRD-PARTY LICENCES
+    //
+    // AMD FidelityFX Super Resolution 1.0 (EASU, RCAS), rewritten in WGSL
+    // Copyright (c) 2021 Advanced Micro Devices, Inc. All rights reserved.
+    // AMD FidelityFX Contrast Adaptive Sharpening (CAS), rewritten in WGSL and GLSL
+    // Copyright (c) 2017-2020 Advanced Micro Devices, Inc. All rights reserved.
+    //
+    // Permission is hereby granted, free of charge, to any person obtaining a copy
+    // of this software and associated documentation files (the "Software"), to deal
+    // in the Software without restriction, including without limitation the rights
+    // to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    // copies of the Software, and to permit persons to whom the Software is
+    // furnished to do so, subject to the following conditions:
+    //
+    // The above copyright notice and this permission notice shall be included in
+    // all copies or substantial portions of the Software.
+    //
+    // THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    // IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    // FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL THE
+    // AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    // LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+    // THE SOFTWARE.
+    //
+    // ----------------------------------------------------------------------
+    //
+    // Snapdragon Game Super Resolution 1, rewritten in WGSL
+    // Copyright (c) 2023, Qualcomm Innovation Center, Inc. All rights reserved.
+    //
+    // Redistribution and use in source and binary forms, with or without
+    // modification, are permitted provided that the following conditions are met:
+    //
+    // 1. Redistributions of source code must retain the above copyright notice,
+    //    this list of conditions and the following disclaimer.
+    //
+    // 2. Redistributions in binary form must reproduce the above copyright notice,
+    //    this list of conditions and the following disclaimer in the documentation
+    //    and/or other materials provided with the distribution.
+    //
+    // 3. Neither the name of the copyright holder nor the names of its contributors
+    //    may be used to endorse or promote products derived from this software
+    //    without specific prior written permission.
+    //
+    // THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+    // AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+    // IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+    // ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+    // LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+    // CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+    // SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+    // INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+    // CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+    // ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+    // POSSIBILITY OF SUCH DAMAGE.
+
     // Upscale: AMD FSR 1 (MIT). EASU resamples along edges, RCAS sharpens at display
     // resolution with its noise limiter (keeps compression artifacts from being amplified).
     const WGSL_UPSCALE = `
@@ -4158,6 +4433,7 @@ struct Uniforms {
 
 @group(0) @binding(0) var frame: texture_2d<f32>;
 @group(0) @binding(1) var<uniform> u: Uniforms;
+@group(0) @binding(2) var smp: sampler;
 
 struct VertexOutput {
     @builtin(position) position: vec4f,
@@ -4216,15 +4492,25 @@ fn fs_easu(input: VertexOutput) -> @location(0) vec4f {
     let pp = p - fp;
     let ip = vec2i(fp);
 
+    let f = px(ip);
+    let g = px(ip + vec2i(1, 0));
+    let j = px(ip + vec2i(0, 1));
+    let k = px(ip + vec2i(1, 1));
+
+    // The result always stays within the range of the four nearest pixels. When that range is
+    // under 4 levels of 255 (sky, walls, dark areas) the edge search cannot change anything
+    // visible: blend the four and stop there.
+    let lo = min(min(f, g), min(j, k));
+    let hi = max(max(f, g), max(j, k));
+    if (all(hi - lo < vec3f(1.0 / 64.0))) {
+        return vec4f(mix(mix(f, g, pp.x), mix(j, k, pp.x), pp.y), 1.0);
+    }
+
     let b = px(ip + vec2i(0, -1));
     let c = px(ip + vec2i(1, -1));
     let e = px(ip + vec2i(-1, 0));
-    let f = px(ip);
-    let g = px(ip + vec2i(1, 0));
     let h = px(ip + vec2i(2, 0));
     let i = px(ip + vec2i(-1, 1));
-    let j = px(ip + vec2i(0, 1));
-    let k = px(ip + vec2i(1, 1));
     let l = px(ip + vec2i(2, 1));
     let n = px(ip + vec2i(0, 2));
     let o = px(ip + vec2i(1, 2));
@@ -4259,8 +4545,6 @@ fn fs_easu(input: VertexOutput) -> @location(0) vec4f {
     a += easuTap(vec2f(1.0, 2.0) - pp, dir, len2, lob, clp, o);
     a += easuTap(vec2f(0.0, 2.0) - pp, dir, len2, lob, clp, n);
 
-    let lo = min(min(f, g), min(j, k));
-    let hi = max(max(f, g), max(j, k));
     return vec4f(clamp(a.rgb / a.a, lo, hi), 1.0);
 }
 
@@ -4288,6 +4572,59 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
 
     return vec4f(clamp((lobe * (b + d + f + h) + e) / (4.0 * lobe + 1.0), vec3f(0.0), vec3f(1.0)), 1.0);
 }
+
+// Snapdragon Game Super Resolution 1 (Qualcomm, BSD-3-Clause), rewritten in WGSL, with edge
+// direction. One pass, green channel only. Between FSR 1 and fs_light in cost and quality.
+fn lanczos2(x: f32) -> f32 {
+    let a = x - 4.0;
+    let b = x * a - a;
+    return b * a * a;
+}
+
+fn gsrTap(dx: f32, dy: f32, c: f32, dir: vec2f, k: f32) -> vec2f {
+    let e = dx * dir.y + dy * dir.x;
+    let w = lanczos2(dx * dx + dy * dy + e * e * (saturate(c * c * k) * 0.7 - 1.0));
+    return vec2f(w, w * c);
+}
+
+@fragment
+fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
+    let size = vec2f(textureDimensions(frame));
+    let t = 1.0 / size;
+    var color = textureSampleLevel(frame, smp, input.texCoord, 0.0).rgb;
+    let p = input.texCoord * size + vec2f(-0.5, 0.5);
+    let ip = floor(p);
+    let f = p - ip;
+    let at = ip * t;
+    var l = textureGather(1, frame, smp, at);
+    // Flat area: the bilinear read is enough
+    if (abs(l.z - l.y) + abs(color.g - l.y) + abs(color.g - l.z) > 8.0 / 255.0) {
+        var r = textureGather(1, frame, smp, at + vec2f(2.0 * t.x, 0.0));
+        var v = vec4f(textureGather(1, frame, smp, at + vec2f(t.x, -t.y)).wz, textureGather(1, frame, smp, at + vec2f(t.x, t.y)).yx);
+        let mean = (l.y + l.z + r.x + r.w) * 0.25;
+        l -= mean;
+        r -= mean;
+        v -= mean;
+        let sum = dot(abs(l) + abs(r) + abs(v), vec4f(1.0));
+        let k = (10.14185 / sum) * (10.14185 / sum);
+        let a = r.x - l.z;
+        let b = r.w - l.y;
+        let d = vec2f(a + b, a - b);
+        let dir = d * inverseSqrt(dot(d, d) + 0.0000307574);
+        var acc = gsrTap(f.x, f.y + 1.0, v.x, dir, k) + gsrTap(f.x - 1.0, f.y + 1.0, v.y, dir, k)
+            + gsrTap(f.x - 1.0, f.y - 2.0, v.z, dir, k) + gsrTap(f.x, f.y - 2.0, v.w, dir, k);
+        acc += gsrTap(f.x + 1.0, f.y - 1.0, l.x, dir, k) + gsrTap(f.x, f.y - 1.0, l.y, dir, k)
+            + gsrTap(f.x, f.y, l.z, dir, k) + gsrTap(f.x + 1.0, f.y, l.w, dir, k);
+        acc += gsrTap(f.x - 1.0, f.y - 1.0, r.x, dir, k) + gsrTap(f.x - 2.0, f.y - 1.0, r.y, dir, k)
+            + gsrTap(f.x - 2.0, f.y, r.z, dir, k) + gsrTap(f.x - 1.0, f.y, r.w, dir, k);
+        let lo = min(min(l.y, l.z), min(r.x, r.w));
+        let hi = max(max(l.y, l.z), max(r.x, r.w));
+        // Qualcomm's sharpness of 2 at the default slider (0.45)
+        let y = clamp((1.0 + u.sharpness * 2.2) * acc.y / acc.x, lo, hi);
+        color = clamp(color + clamp(y - (color.g - mean), -23.0 / 255.0, 23.0 / 255.0), vec3f(0.0), vec3f(1.0));
+    }
+    return vec4f(color, 1.0);
+}
 `;
 
     // Kill switch: localStorage.setItem('optimizer_upscale', '0') + reload.
@@ -4296,25 +4633,26 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
     })();
 
     // GRAPHICS LEVEL - how much work the GPU gets for each frame
-    //   2 quality: every filter, FSR 1 (three passes)
+    //   3 quality: every filter, FSR 1 (three passes)
+    //   2 GSR:     Snapdragon GSR 1 (two passes), no heavy filter. About a third of FSR 1's cost
     //   1 light:   one-pass upscale (fs_light), colours and sharpness, no heavy filter
     //   0 off:     Boosteroid's own video, no canvas
-    // Automatic mode starts at 2 (1 on low-end devices) and steps down when the GPU cannot keep
+    // Automatic mode starts at 3 (1 on low-end devices) and steps down when the GPU cannot keep
     // up. One overload can come from another program, so FSR 1 is tried again at the next start;
     // after a second overloaded session in a week the level reached is kept, and a weak device
     // does not stutter at every start.
     const GRAPHICS_KEEP_MS = 7 * 24 * 3600 * 1000;
     const overloads = (() => {
         const saved = Storage.get('graphics_auto', null);
-        const valid = saved && Date.now() - saved.at < GRAPHICS_KEEP_MS && (saved.level === 0 || saved.level === 1);
+        const valid = saved && Date.now() - saved.at < GRAPHICS_KEEP_MS && [0, 1, 2].includes(saved.level);
         return valid ? { level: saved.level, sessions: saved.sessions || 1 } : { level: null, sessions: 0 };
     })();
     let overloadCounted = false;
-    let autoGraphicsLevel = overloads.sessions >= 2 ? overloads.level : (ENV_PROFILE.isLowEnd ? 1 : 2);
+    let autoGraphicsLevel = overloads.sessions >= 2 ? overloads.level : (ENV_PROFILE.isLowEnd ? 1 : 3);
 
     function graphicsLevel() {
         const mode = CONFIG.display.graphicsMode;
-        return mode === 'quality' ? 2 : mode === 'light' ? 1 : mode === 'off' ? 0 : autoGraphicsLevel;
+        return mode === 'quality' ? 3 : mode === 'gsr' ? 2 : mode === 'light' ? 1 : mode === 'off' ? 0 : autoGraphicsLevel;
     }
 
     // While a tab is hidden, and just after, the browser slows the GPU down on purpose
@@ -4323,19 +4661,23 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
 
     // Called by a renderer that has been late for three checks in a row. A level the user
     // picked is never changed.
-    function onGraphicsOverload(renderer) {
+    function onGraphicsOverload(renderer, path = '') {
         if (CONFIG.display.graphicsMode !== 'auto' || autoGraphicsLevel === 0) return;
         if (document.hidden || performance.now() < graphicsCheckFrom) return;
-        // WebGL2 has a single upscale, so its light level only drops the heavy filters
+        // WebGL2 has a single upscale, so its light level only drops the heavy filters. Without
+        // upscaling, levels 2 and 1 do the same work.
         const heavy = CONFIG.filters.enabled && ['denoise', 'clarity', 'deband'].some((k) => CONFIG.filters[k].enabled);
-        autoGraphicsLevel = autoGraphicsLevel === 2 && (!(renderer instanceof WebGLVideoRenderer) || heavy) ? 1 : 0;
+        const top = autoGraphicsLevel === 3;
+        if (renderer instanceof WebGLVideoRenderer) autoGraphicsLevel = top && heavy ? 1 : 0;
+        else if (path.startsWith('upscale')) autoGraphicsLevel--;
+        else autoGraphicsLevel = top ? 1 : 0;
         if (!overloadCounted) { overloadCounted = true; overloads.sessions++; }
         Storage.set('graphics_auto', { level: autoGraphicsLevel, at: Date.now(), sessions: overloads.sessions });
         // Time for the new level to start before it is judged
         graphicsCheckFrom = performance.now() + 3000;
         console.warn('[Optimizer+] GPU overloaded, graphics level ->', autoGraphicsLevel);
         videoEnhancer.applyGraphicsLevel();
-        showNotification(t(autoGraphicsLevel === 1 ? 'graphicsLightNotif' : 'graphicsOffNotif'));
+        showNotification(t(autoGraphicsLevel > 0 ? 'graphicsLightNotif' : 'graphicsOffNotif'));
     }
 
     // Load meter, one per renderer (also serialised into the worker). A frame is late when the
@@ -4442,9 +4784,10 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
             src: null, srcGroup: null,
             easuPipeline: pipeline(upscaleModule, 'fs_easu', 'rgb10a2unorm', 'auto'),
             rcasPipeline: pipeline(upscaleModule, 'fs_rcas', format, 'auto'),
+            gsrPipeline: pipeline(upscaleModule, 'fs_gsr', format, 'auto'),
             uniformBuffer: device.createBuffer({ size: 112, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }),
             dirty: true,
-            mid: null, midView: null, easuGroup: null,
+            mid: null, midView: null, easuGroup: null, gsrGroup: null,
             up: null, upView: null, rcasGroup: null,
             load: gpuLoadMeter(), pending: 0, tick: 0, slow: 0, gpuMs: 0, overload: false,
         };
@@ -4529,14 +4872,16 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
 
     // source: HTMLVideoElement or VideoFrame (srcW x srcH). The filters always read an image
     // at the size they output, so they look the same at every stream resolution:
-    //   canvas = source: filter.   canvas larger: filter -> EASU -> RCAS, or fs_light alone.
+    //   canvas = source: filter.   canvas larger: filter -> EASU -> RCAS (level 3),
+    //   filter -> GSR (level 2), or fs_light alone (level 1).
     //   canvas smaller: downscale -> filter.
     //   canvas within 2% of the source: filter, cropped to the canvas (no scaling at all).
     // visW x visH: the picture inside the frame (see gpuVisibleSize); sizes are compared to it.
     // copy: read the frame through copyExternalImageToTexture instead of importing it (see
     // gpuCheckImport). One more GPU copy per frame, and the passes read an ordinary texture.
     // Owns uniform slots 0, 1 (the resolution the filter pass works at), 14 and 18 to 25.
-    function gpuDrawFrame(device, context, g, source, srcW, srcH, uniforms, visW = srcW, visH = srcH, copy = false, light = false) {
+    function gpuDrawFrame(device, context, g, source, srcW, srcH, uniforms, visW = srcW, visH = srcH, copy = false, level = 3) {
+        const light = level < 2, gsr = level === 2;
         const start = performance.now();
         const target = context.getCurrentTexture();
         const near = Math.abs(target.width - visW) <= visW * 0.02 && Math.abs(target.height - visH) <= visH * 0.02;
@@ -4551,7 +4896,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
         const cropX = Math.fround(shownW / srcW), cropY = Math.fround(shownH / srcH);
         const offX = Math.fround((visW - shownW) / 2 / srcW), offY = Math.fround((visH - shownH) / 2 / srcH);
         const maxX = Math.fround((visW - 0.5) / srcW), maxY = Math.fround((visH - 0.5) / srcH);
-        g.path = upscale ? (light ? 'upscale-light' : 'upscale') : minify ? 'downscale' : (shownW < visW || shownH < visH ? 'crop' : 'direct');
+        g.path = upscale ? (light ? 'upscale-light' : gsr ? 'upscale-gsr' : 'upscale') : minify ? 'downscale' : (shownW < visW || shownH < visH ? 'crop' : 'direct');
         if (visW !== srcW || visH !== srcH) g.path += ' -pad';
         if (copy) g.path += ' copy';
         // Slot 14: 1 = upscaling (RCAS sharpens). Slots 18, 19: tap offset of the downscale
@@ -4632,8 +4977,16 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                     layout: g.easuPipeline.getBindGroupLayout(0),
                     entries: [{ binding: 0, resource: g.midView }],
                 });
+                g.gsrGroup = device.createBindGroup({
+                    layout: g.gsrPipeline.getBindGroupLayout(0),
+                    entries: [
+                        { binding: 0, resource: g.midView },
+                        { binding: 1, resource: { buffer: g.uniformBuffer } },
+                        { binding: 2, resource: g.sampler },
+                    ],
+                });
             }
-            const up = sized(g.up, target.width, target.height);
+            const up = gsr ? g.up : sized(g.up, target.width, target.height);
             if (up !== g.up) {
                 g.up = up;
                 g.upView = up.createView();
@@ -4675,6 +5028,9 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
         };
         if (upscale && light) {
             run(target.createView(), copy ? g.flatLightPipeline : g.lightPipeline, bindGroup, timed ? { ...begin, ...end } : undefined);
+        } else if (upscale && gsr) {
+            run(g.midView, copy ? g.flatMidPipeline : g.midPipeline, bindGroup, begin);
+            run(target.createView(), g.gsrPipeline, g.gsrGroup, end);
         } else if (upscale) {
             run(g.midView, copy ? g.flatMidPipeline : g.midPipeline, bindGroup, begin);
             run(g.upView, g.easuPipeline, g.easuGroup);
@@ -4739,7 +5095,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
         const baseSharp = e.enabled ? (e.sharpness || 0) : 0;
         // Clamp to [0,1]: used as a mix() factor, >1 overshoots into halos
         data[8] = Math.min(1.0, casUsm + baseSharp);
-        const full = graphicsLevel() === 2;  // the light level skips the filters that read many pixels
+        const full = graphicsLevel() === 3;  // the lighter levels skip the filters that read many pixels
         data[9] = full && f.denoise?.enabled ? f.denoise.strength : 0.0;
         data[10] = full && f.clarity?.enabled ? f.clarity.amount : 0.0;
         data[11] = full && f.deband?.enabled ? (f.deband.strength || 0.3) : 0.0;
@@ -4764,7 +5120,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
 
     function workerRendererMain() {
         let device, context, gpu, canvas, format;
-        let active = false, generation = 0, frames = 0, maxGap = 0, lastDraw = 0, boxW = 0, boxH = 0, light = false, statsAt = 0, allowUp = false, fill = false, frameColor = null, frameFormat = null, pending = 0, hitches = 0;
+        let active = false, generation = 0, frames = 0, maxGap = 0, lastDraw = 0, boxW = 0, boxH = 0, level = 3, statsAt = 0, allowUp = false, fill = false, frameColor = null, frameFormat = null, pending = 0, hitches = 0;
         const uniforms = new Float32Array(28);
         const fail = (e) => postMessage({ type: 'fail', message: String((e && e.message) || e) });
         const configure = () => context.configure({ device, format, colorSpace: 'srgb', alphaMode: 'opaque' });
@@ -4836,7 +5192,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                 canvas.height = targetH;
                 configure();
             }
-            gpuDrawFrame(device, context, gpu, frame, w, h, uniforms, visW, visH, copySizes.get(key), light);
+            gpuDrawFrame(device, context, gpu, frame, w, h, uniforms, visW, visH, copySizes.get(key), level);
             if (frames % 64 === 0) {
                 frameColor = frame.colorSpace;
                 frameFormat = frame.format;
@@ -4877,7 +5233,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                     } else {
                         frame.close();
                     }
-                    if (gpu.overload) { gpu.overload = false; postMessage({ type: 'overload' }); }
+                    if (gpu.overload) { gpu.overload = false; postMessage({ type: 'overload', path: gpu.path }); }
                     if (mine !== generation) { reader.cancel().catch(() => {}); return; }
                     // Transient GPU errors skip a frame; ~90 in a row is a dead pipeline
                     if (error && ++errors >= 90) throw error;
@@ -4904,7 +5260,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                     postMessage({ type: 'ready' });
                 } else if (m.type === 'uniforms') {
                     uniforms.set(m.data);
-                    light = m.light;
+                    level = m.level;
                     gpu.dirty = true;
                     active = m.active;
                     if (!active) lastDraw = 0;
@@ -4994,7 +5350,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                         } else if (m.type === 'edges') {
                             report('[Optimizer+] [Render] edge rows (brightness~difference to next row): ' + m.text);
                         } else if (m.type === 'overload') {
-                            onGraphicsOverload(this);
+                            onGraphicsOverload(this, m.path);
                         } else if (m.type === 'fail') {
                             if (settled) this._fail(m.message); else done(false, m.message);
                         }
@@ -5084,7 +5440,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
         }
 
         _post() {
-            if (this.worker) this.worker.postMessage({ type: 'uniforms', data: this._data, light: graphicsLevel() < 2, active: this.isActive && this._running });
+            if (this.worker) this.worker.postMessage({ type: 'uniforms', data: this._data, level: graphicsLevel(), active: this.isActive && this._running });
             this._sync();
         }
 
@@ -5258,7 +5614,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
 
             if (this._gpu.overload) {
                 this._gpu.overload = false;
-                onGraphicsOverload(this);
+                onGraphicsOverload(this, this._gpu.path);
                 if (!this._gpu || !this.canvas) return;
             }
             if (!gpuFrameArrived(this._gpu)) return;
@@ -5289,7 +5645,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                         })
                         .catch(() => {});
                 }
-                gpuDrawFrame(this.device, this.context, this._gpu, video, texW, texH, this._uniformData, visW, visH, this._copySizes.get(key), graphicsLevel() < 2);
+                gpuDrawFrame(this.device, this.context, this._gpu, video, texW, texH, this._uniformData, visW, visH, this._copySizes.get(key), graphicsLevel());
                 this._failStreak = 0;
 
                 if (video.style.opacity !== '0.01') {
@@ -5419,7 +5775,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
         // automatically: the device gets a new try.
         setGraphicsMode(mode) {
             CONFIG.display.graphicsMode = mode;
-            autoGraphicsLevel = ENV_PROFILE.isLowEnd ? 1 : 2;
+            autoGraphicsLevel = ENV_PROFILE.isLowEnd ? 1 : 3;
             Storage.set('graphics_auto', null);
             overloads.sessions = 0;
             overloadCounted = false;
@@ -6391,9 +6747,20 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                         <p>${escapeHtml(t('graphicsMode'))}</p>
                     </div>
                     <select class="optimizer-select" id="optimizer-graphics-mode" style="width: auto; max-width: 190px;">
-                        ${[['auto', 'Auto'], ['quality', t('graphicsQuality')], ['light', t('graphicsLight')], ['off', t('graphicsOff')]].map(([value, label]) =>
+                        ${[['auto', 'Auto'], ['quality', t('graphicsQuality')], ['gsr', 'Snapdragon GSR'], ['light', t('graphicsLight')], ['off', t('graphicsOff')]].map(([value, label]) =>
                             `<option value="${value}" ${CONFIG.display.graphicsMode === value ? 'selected' : ''}>${escapeHtml(label)}</option>`).join('')}
                     </select>
+                </div>
+
+                <!-- Lower the stream when the decoder cannot keep up -->
+                <div class="menu_switch_block top_20" style="margin-top: 15px;">
+                    <div class="menu_title_group">
+                        <p>${escapeHtml(t('autoStream'))}</p>
+                    </div>
+                    <label class="switch toggle-switch">
+                        <input type="checkbox" id="optimizer-auto-stream" ${CONFIG.display.autoStream ? 'checked' : ''}>
+                        <span class="slider round"></span>
+                    </label>
                 </div>
 
                 <!-- Reset Button -->
@@ -6596,6 +6963,16 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
             graphicsSelect.addEventListener('change', (e) => {
                 videoEnhancer.setGraphicsMode(e.target.value);
                 showNotification(`${t('graphicsMode')}: ${e.target.options[e.target.selectedIndex].text}`);
+            });
+        }
+
+        const autoStreamToggle = document.getElementById('optimizer-auto-stream');
+        if (autoStreamToggle) {
+            autoStreamToggle.addEventListener('change', (e) => {
+                CONFIG.display.autoStream = e.target.checked;
+                if (!e.target.checked) decoderBrake.release();
+                saveConfig(false);
+                showNotification(`${t('autoStream')}: ${e.target.checked ? 'ON' : 'OFF'}`);
             });
         }
 
@@ -6844,6 +7221,9 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
         }
 
         // Performance mode changes the shader, not the config: sliders always stay enabled
+
+        const autoStreamToggle = document.getElementById('optimizer-auto-stream');
+        if (autoStreamToggle) autoStreamToggle.checked = CONFIG.display.autoStream;
 
         const sharpSlider = document.getElementById('optimizer-sharpness');
         if (sharpSlider) {
