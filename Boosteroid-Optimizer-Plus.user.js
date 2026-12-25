@@ -3028,8 +3028,41 @@
         EventHandler.resolveMouseMovement = (event, metrics) => {
             if (!_resolutionSpoofed || !(metrics.cssWidth > 0) || !CursorModeManager.shouldUseLowLatencyRelativeMouseMove()) return resolve(event, metrics);
             const dpr = _realDprDescriptor?.get ? _realDprDescriptor.get.call(window) : _realScreen.pixelRatio;
-            const scale = _realScreen.width * dpr / pageZoom() / metrics.cssWidth;
+            // The smaller ratio: a 16:9 picture on a wide screen leaves bars on the sides only
+            const scale = Math.min(_realScreen.width / metrics.cssWidth, _realScreen.height / metrics.cssHeight) * dpr / pageZoom();
             return resolve(event, { ...metrics, movementScaleX: scale, movementScaleY: scale });
+        };
+    }
+
+    // Boosteroid places the cursor and touches on a picture that keeps its shape, black bars left
+    // out. Stretch mode fills the bars, so every point away from the centre landed beside its
+    // target. In stretch mode the picture is the whole video element. In-game relative moves keep
+    // the scale of the unstretched picture: stretching must not change the aim.
+    function hookStretchPointer() {
+        if (typeof EventHandler.createVideoSurfaceMetrics !== 'function' || typeof EventHandler.resolveMouseMovement !== 'function') return;
+        const create = EventHandler.createVideoSurfaceMetrics;
+        EventHandler.createVideoSurfaceMetrics = (box) => {
+            const m = create(box);
+            if (!CONFIG.display.stretchMode || !m || !(m.elementCssWidth > 0) || !(m.elementCssHeight > 0)) return m;
+            return {
+                ...m,
+                left: m.elementLeft,
+                top: m.elementTop,
+                cssWidth: m.elementCssWidth,
+                cssHeight: m.elementCssHeight,
+                visualSurfaceWidth: m.elementCssWidth * m.devicePixelRatio,
+                visualSurfaceHeight: m.elementCssHeight * m.devicePixelRatio,
+                movementScaleX: m.surfaceWidth / m.elementCssWidth,
+                movementScaleY: m.surfaceHeight / m.elementCssHeight,
+                unstretched: m,
+            };
+        };
+        const resolve = EventHandler.resolveMouseMovement;
+        EventHandler.resolveMouseMovement = (event, metrics) => {
+            const relative = metrics.unstretched && typeof CursorModeManager === 'object' &&
+                typeof CursorModeManager.shouldUseLowLatencyRelativeMouseMove === 'function' &&
+                CursorModeManager.shouldUseLowLatencyRelativeMouseMove();
+            return resolve(event, relative ? metrics.unstretched : metrics);
         };
     }
 
@@ -3094,7 +3127,10 @@
         // Chrome already delivers at most one mousemove per frame, so that wait only adds delay.
         document.addEventListener('DOMContentLoaded', () => {
             try {
-                if (typeof EventHandler === 'object') hookMouseScale();
+                if (typeof EventHandler === 'object') {
+                    hookMouseScale();
+                    hookStretchPointer();
+                }
                 if (typeof EventHandler === 'object' && EventHandler.lowLatencyMouseMoveDelayMs > 0) {
                     EventHandler.lowLatencyMouseMoveDelayMs = 0;
                     console.log('[Optimizer+] Mouse send delay 8 ms -> 0 ms');
@@ -6438,6 +6474,17 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
         });
     }
 
+    // The page CSS does the stretching (video and canvas). The renderer needs the new shape, and
+    // Boosteroid keeps its picture measurements until told: the video box may not change size.
+    function setStretchMode(on) {
+        CONFIG.display.stretchMode = on;
+        document.documentElement.classList.toggle('optimizer-stretch-mode', on);
+        videoEnhancer.refreshBox();
+        if (typeof EventHandler === 'object' && typeof EventHandler.invalidateVideoSurfaceMetrics === 'function') {
+            EventHandler.invalidateVideoSurfaceMetrics();
+        }
+    }
+
     function attachUIEvents() {
         const autoSave = () => {
             saveConfig(true);
@@ -6538,21 +6585,9 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
         const stretchModeToggle = document.getElementById('optimizer-stretch-mode');
         if (stretchModeToggle) {
             stretchModeToggle.addEventListener('change', (e) => {
-                CONFIG.display.stretchMode = e.target.checked;
                 // No autoSave(): stretch does not persist across sessions
-                if (e.target.checked) {
-                    document.documentElement.classList.add('optimizer-stretch-mode');
-                    // WebGPU: stretch the canvas too
-                    const glCanvas = document.getElementById('optimizer-webgpu-canvas') || document.getElementById('optimizer-webgl-canvas');
-                    if (glCanvas) glCanvas.style.objectFit = 'fill';
-                    showNotification('Stretch Mode ON (Borders Removed)');
-                } else {
-                    document.documentElement.classList.remove('optimizer-stretch-mode');
-                    const glCanvas = document.getElementById('optimizer-webgpu-canvas') || document.getElementById('optimizer-webgl-canvas');
-                    if (glCanvas) glCanvas.style.objectFit = 'contain';
-                    showNotification('Stretch Mode OFF');
-                }
-                videoEnhancer.refreshBox();
+                setStretchMode(e.target.checked);
+                showNotification(e.target.checked ? 'Stretch Mode ON (Borders Removed)' : 'Stretch Mode OFF');
             });
         }
 
@@ -6603,11 +6638,7 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
                 CONFIG.filters = JSON.parse(JSON.stringify(DEFAULT_CONFIG.filters));
                 CONFIG.language = DEFAULT_CONFIG.language;
 
-                if (CONFIG.display) CONFIG.display.stretchMode = false;
-                document.documentElement.classList.remove('optimizer-stretch-mode');
-                const glCanvas = document.getElementById('optimizer-webgpu-canvas') || document.getElementById('optimizer-webgl-canvas');
-                if (glCanvas) glCanvas.style.objectFit = 'contain';
-
+                setStretchMode(false);
 
                 localStorage.removeItem('optimizer_config');
                 saveConfig(false);
