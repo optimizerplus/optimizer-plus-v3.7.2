@@ -20,6 +20,9 @@
 - **Couleurs neutres.** Un contraste, une saturation ou une luminosité réglés à 100 % revenaient aux valeurs par défaut au rechargement.
 - **Rendu hors du fil principal.** Le script attend jusqu'à 20 secondes le démarrage de la carte graphique au lieu de 4 avant de passer au rendu principal, qui ajoute environ une image d'écran de retard. La raison d'un échec est écrite dans le journal.
 - **Réseau.** Le script ne force plus 10 candidats de connexion préparés d'avance.
+- **Traductions.** Neuf textes (bruit, dégradés, mode performance, surcharge du décodeur, changement de résolution, titre « Options ») n'existaient qu'en anglais et en français : ils sont maintenant traduits dans les 15 langues. Les messages d'étirement, « Perfect », « Screen » et « Native » ne sont plus écrits en anglais en dur. Des erreurs sont corrigées, dont « Vibração » et « Ativar - filtros avançados » en portugais.
+- **Choix de la langue.** Le menu affiche le nom des langues au lieu d'un code. En mode Auto, le script prend la première langue du navigateur qu'il connaît, au lieu de passer en anglais dès que la première est inconnue. Le bouton Réinitialiser garde la langue choisie.
+- **Nettoyage.** Code mort, commentaires inutiles et messages de console en français supprimés ou traduits, sans changement du rendu, de la souris ou du réseau.
 - **Pas de carte graphique du tout** (WebGPU ou WebGL2 calculé par le processeur) : la vidéo d'origine est gardée.
 
 ## v6.1.5 - Souris plus réactive

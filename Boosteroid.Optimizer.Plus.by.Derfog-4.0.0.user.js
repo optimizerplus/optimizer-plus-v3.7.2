@@ -4,7 +4,8 @@
 // @homepageURL         https://optimizerplus.github.io/
 // @version             6.1.6
 // @description         Advanced optimizations for Boosteroid: 4K resolution, AV1/HEVC codec, tuned bitrate, WebGPU zero-copy upscaling
-// @description:fr      Optimisations avancées pour Boosteroid : résolution 4K/8K, codec AV1/HEVC, bitrate optimisé, WebGPU zéro copie
+// @description:fr      Optimisations avancées pour Boosteroid : résolution 4K, codec AV1/HEVC, débit optimisé, upscale WebGPU zéro copie
+// @description:pt-BR   Otimizações avançadas para o Boosteroid: resolução 4K, codec AV1/HEVC, bitrate ajustado, upscaling WebGPU sem cópia
 // @author              Derfog
 // @match               https://*.boosteroid.com/*
 // @match               https://boosteroid.com/*
@@ -18,7 +19,7 @@
 (function () {
     'use strict';
 
-// === GLOBALS & DEBUG CONSOLE ===
+    // GLOBALS & DEBUG CONSOLE
 
     // warn/error always pass through. Debug: localStorage.setItem('optimizer_debug','1') + reload.
     const DEBUG_LOGS = (() => {
@@ -55,13 +56,6 @@
         const cores = safeGet(() => navigator.hardwareConcurrency, 4);
         const memory = safeGet(() => navigator.deviceMemory, null); // GB; null when unsupported (Firefox/Safari)
 
-        let isTouch = false;
-        try {
-            isTouch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
-        } catch (e) {
-            isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-        }
-
         const width = safeGet(() => window.innerWidth || document.documentElement.clientWidth, 1920);
         const height = safeGet(() => window.innerHeight || document.documentElement.clientHeight, 1080);
         const dpr = safeGet(() => window.devicePixelRatio, 1);
@@ -79,7 +73,7 @@
                 saveData = connection.saveData || false;
             }
         } catch (e) {
-            console.log('[Optimizer+] Network API non disponible, utilisation des valeurs par défaut');
+            console.log('[Optimizer+] Network API unavailable, using defaults');
         }
 
         const isMobile = /Android|iPhone|iPad|iPod|Windows Phone/i.test(ua);
@@ -88,10 +82,6 @@
         // Heuristic: large screen + DPR 1.0 + not mobile/tablet is probably a TV
         const isTVByHeuristic = (width > 1920 && height > 1080 && dpr === 1.0 && !isMobile && !isTablet);
         const isTV = isTVByUA || isTVByHeuristic;
-        const isFirefox = /Firefox/i.test(ua);
-        const isChrome = /Chrome|Chromium|CriOS/i.test(ua);
-        const isSafari = /Safari/i.test(ua) && !/Chrome/i.test(ua);
-        const isEdge = /Edg/i.test(ua);
         const isOldBrowser = /MSIE|Trident|Edge\/\d+\./i.test(ua); // Legacy non-Chromium Edge
 
         // effectiveType is unreliable on desktop (false '4g'), so it only counts on mobile
@@ -101,19 +91,14 @@
         const isMidRange = !isLowEnd && !isHighEnd;
 
         const isSmallScreen = width < 1280 || height < 720;
-        const isMediumScreen = width >= 1280 && width < 1920;
-        const isLargeScreen = width >= 1920 && height >= 1080;
 
         return {
-            isMobile, isTablet, isTV, isSmallScreen, isMediumScreen, isLargeScreen,
-            cores, memory, isLowEnd, isMidRange, isHighEnd, isOldBrowser,
-            isFirefox, isChrome, isSafari, isEdge,
-            effectiveType, downlink, saveData,
+            isMobile, isTablet, isTV, isSmallScreen,
+            cores, memory, isLowEnd, isMidRange, isHighEnd, saveData,
             // Network API downlink is unreliable on desktop, so slow-network only applies to mobile
             isSlowNetwork: isMobile && ((downlink !== null && downlink > 0 && downlink < 5) || (effectiveType === '3g' || effectiveType === '2g')),
             isFastNetwork: (downlink !== null && downlink >= 15) || (!isMobile && effectiveType === '4g'),
-            width, height, dpr,
-            isTouch,
+            width, height,
             summary() {
                 const device = this.isTV ? 'TV' : (this.isMobile ? 'Mobile' : (this.isTablet ? 'Tablet' : 'Desktop'));
                 const perf = this.isLowEnd ? 'Low-End' : (this.isHighEnd ? 'High-End' : 'Mid-Range');
@@ -129,7 +114,6 @@
     // SIGNATURE & PROTECTION
 
     const SCRIPT_SIGNATURE = {
-        version: SCRIPT_VERSION,
         verify: () => {
             // document.head can be null at document-start (Firefox/GM)
             try {
@@ -184,7 +168,7 @@
             enabled: false, // Off by default: the user opts in
             preset: null,
             performanceMode: true, // Lighter shader path (fast denoise, no clarity pass)
-            usm: { enabled: false, amount: 0.35, radius: 0.9, threshold: 0.04 },
+            usm: { enabled: false, amount: 0.35 },
             cas: { enabled: false, sharpness: 0.45 },
             clarity: { enabled: false, amount: 0.2 },
             denoise: { enabled: false, strength: 0.2 },
@@ -239,13 +223,12 @@
     })();
 
     // Defaults used by the Reset button and at the start of each game session: advanced
-    // filters off. (Reset used to turn them on with USM and CAS at full strength.)
+    // filters off.
     const DEFAULT_CONFIG = {
-        resolution: { width: 3840, height: 2160, isAuto: true },
         enhancer: { enabled: true, sharpness: 0.45, contrast: 1.08, saturation: 1.05, brightness: 1.02 },
         filters: {
             enabled: false, preset: null, performanceMode: true,
-            usm: { enabled: false, amount: 0.35, radius: 0.9, threshold: 0.04 },
+            usm: { enabled: false, amount: 0.35 },
             cas: { enabled: false, sharpness: 0.45 },
             clarity: { enabled: false, amount: 0.2 },
             denoise: { enabled: false, strength: 0.2 },
@@ -253,8 +236,7 @@
             gamma: { enabled: false, value: 1.0 },
             exposure: { enabled: false, value: 0 },
             deband: { enabled: false, strength: 0.3 }
-        },
-        language: 'auto'
+        }
     };
 
     // ADAPTIVE CONFIG BUILDER
@@ -267,23 +249,13 @@
         if (envProfile.isLowEnd || (envProfile.isSlowNetwork && !envProfile.isHighEnd)) {
             console.log('[Optimizer+] Adapting to Low-End/Slow profile');
             cfg.resolution = { width: 1920, height: 1080, isAuto: true };
-            cfg.streaming = {
-                maxBitrate: 100000000,
-            };
             cfg.filters.usm.amount = 0.25;
             cfg.filters.cas.sharpness = 0.35;
-            cfg.filters.clarity.enabled = false;
-            cfg.filters.denoise.enabled = false;
-            cfg.filters.vibrance.enabled = false;
-            cfg.filters.deband.enabled = false;
         }
         // Tier 2 : Mid-Range
         else if (envProfile.isMidRange) {
             console.log('[Optimizer+] Adapting to Mid-Range profile');
             cfg.resolution = { width: 2560, height: 1440, isAuto: false };
-            cfg.streaming = {
-                maxBitrate: 100000000,
-            };
             cfg.filters.usm.amount = 0.35;
             cfg.filters.cas.sharpness = 0.45;
             cfg.filters.clarity.enabled = true;
@@ -304,8 +276,7 @@
         return cfg;
     }
 
-    const EFFECTIVE_CONFIG = buildAdaptiveConfig(CONFIG, ENV_PROFILE);
-    Object.assign(CONFIG, EFFECTIVE_CONFIG);
+    Object.assign(CONFIG, buildAdaptiveConfig(CONFIG, ENV_PROFILE));
     console.log('[Optimizer+] Adaptive config applied:',
         `${CONFIG.resolution.width}x${CONFIG.resolution.height}`,
         `@ ${Math.round(CONFIG.streaming.maxBitrate / 1000000)}Mbps`
@@ -348,7 +319,7 @@
 
             // Window larger than the screen: probably on an external display
             if (windowW > _realScreen.width * 1.1 || windowH > _realScreen.height * 1.1) {
-                console.log('[Optimizer+] Heuristique: fenêtre sur écran externe détectée');
+                console.log('[Optimizer+] Window larger than the screen: external display assumed');
                 width = windowW;
                 height = windowH;
             }
@@ -360,59 +331,21 @@
             const screen = this.getScreenDimensions();
             const ratio = screen.width / screen.height;
 
-            let ratioType, ratioName;
+            let ratioType = null;
+            if (ratio >= 3.45) ratioType = '32:9';
+            else if (ratio >= 2.25 && ratio < 2.5) ratioType = '21:9';
+            else if (ratio >= 2.1 && ratio < 2.25) ratioType = '19.5:9';
+            else if (ratio >= 1.95 && ratio < 2.1) ratioType = '18:9';
+            else if (ratio >= 1.74 && ratio < 1.82) ratioType = '16:9';
+            else if (ratio >= 1.55 && ratio < 1.65) ratioType = '16:10';
+            else if (ratio >= 1.45 && ratio < 1.55) ratioType = '3:2';
+            else if (ratio >= 1.28 && ratio < 1.38) ratioType = '4:3';
 
-            if (ratio >= 3.45) {
-                ratioType = '32:9';
-                ratioName = 'Super Ultrawide';
-            }
-            else if (ratio >= 2.25 && ratio < 2.5) {
-                ratioType = '21:9';
-                ratioName = 'Ultrawide';
-            }
-            else if (ratio >= 2.1 && ratio < 2.25) {
-                ratioType = '19.5:9';
-                ratioName = 'Mobile Tall';
-            }
-            else if (ratio >= 1.95 && ratio < 2.1) {
-                ratioType = '18:9';
-                ratioName = 'Mobile Wide';
-            }
-            else if (ratio >= 1.74 && ratio < 1.82) {
-                ratioType = '16:9';
-                ratioName = 'Standard';
-            }
-            else if (ratio >= 1.55 && ratio < 1.65) {
-                ratioType = '16:10';
-                ratioName = 'Widescreen';
-            }
-            else if (ratio >= 1.45 && ratio < 1.55) {
-                ratioType = '3:2';
-                ratioName = 'Classic';
-            }
-            else if (ratio >= 1.28 && ratio < 1.38) {
-                ratioType = '4:3';
-                ratioName = 'Legacy';
-            }
-            else {
-                ratioType = 'custom';
-                if (ratio > 2.5) ratioName = 'Super Wide Custom';
-                else if (ratio > 1.82) ratioName = 'Wide Custom';
-                else if (ratio < 1.28) ratioName = 'Tall Custom';
-                else ratioName = 'Custom';
-            }
-
-            return {
-                ratio: ratio,
-                ratioType,
-                ratioName,
-                width: screen.width,
-                height: screen.height
-            };
+            return { ratio, ratioType, width: screen.width, height: screen.height };
         },
 
+        // Resolutions whitelisted by the Boosteroid server
         GAMING_RESOLUTIONS: {
-            // 4:3
             '4:3': [
                 { w: 800, h: 600 },
                 { w: 1024, h: 768 },
@@ -425,13 +358,11 @@
                 { w: 1920, h: 1536 },
                 { w: 2048, h: 1536 }
             ],
-            // 5:4
             '5:4': [
                 { w: 1280, h: 1024 },
                 { w: 1600, h: 1024 },
                 { w: 2560, h: 2048 }
             ],
-            // 16:9 Standard
             '16:9': [
                 { w: 1280, h: 720 },
                 { w: 1360, h: 768 },
@@ -444,7 +375,6 @@
                 { w: 3200, h: 1800 },
                 { w: 3840, h: 2160 }
             ],
-            // 16:10 Widescreen
             '16:10': [
                 { w: 1280, h: 800 },
                 { w: 1440, h: 900 },
@@ -459,7 +389,6 @@
                 { w: 3320, h: 2160 },
                 { w: 3360, h: 2100 }
             ],
-            // 21:9 Ultrawide
             '21:9': [
                 { w: 1600, h: 720 },
                 { w: 1920, h: 864 },
@@ -467,37 +396,13 @@
                 { w: 2560, h: 1080 },
                 { w: 3440, h: 1440 }
             ],
-            // 2.37:1
             '2.37:1': [
                 { w: 1920, h: 810 }
             ],
-            // 32:9 Super Ultrawide
             '32:9': [
                 { w: 3840, h: 1080 }
             ]
         },
-
-        // Resolutions whitelisted by the Boosteroid server
-        SUPPORTED_RESOLUTIONS: [
-            // 4:3
-            [800, 600], [1024, 768], [1152, 864], [1280, 960], [1400, 1050],
-            [1440, 1152], [1600, 1200], [1800, 1350], [1920, 1536], [2048, 1536],
-            // 5:4
-            [1280, 1024], [1600, 1024], [2560, 2048],
-            // 16:9
-            [1280, 720], [1360, 768], [1366, 768], [1600, 900], [1920, 1080],
-            [2048, 1152], [2560, 1440], [3200, 1440], [3200, 1800], [3840, 2160],
-            // 16:10
-            [1280, 800], [1440, 900], [1680, 1050], [1920, 1200], [2048, 1152],
-            [2048, 1330], [2160, 1350], [2560, 1600], [2732, 2048], [2940, 1912],
-            [3320, 2160], [3360, 2100],
-            // 21:9
-            [1600, 720], [1920, 864], [2400, 1080], [2560, 1080], [3440, 1440],
-            // 2.37:1
-            [1920, 810],
-            // 32:9
-            [3840, 1080]
-        ],
 
         getClosestRatioGroup(screenRatio) {
             const ratioGroups = {
@@ -526,41 +431,30 @@
 
         getScreenAnalysis() {
             const now = Date.now();
-            if (this._cache && (now - this._cacheTime) < this.CACHE_TTL) {
-                return this._cache;
+            if (!this._cache || now - this._cacheTime >= this.CACHE_TTL) {
+                this._cache = this.detectAspectRatio();
+                this._cacheTime = now;
             }
-
-            const screenInfo = this.detectAspectRatio();
-            const result = {
-                screen: screenInfo,
-                native: { w: screenInfo.width, h: screenInfo.height }
-            };
-
-            this._cache = result;
-            this._cacheTime = now;
-
-            return result;
+            return this._cache;
         },
 
         generateResolutionOptionsHTML(currentWidth, currentHeight, isAutoMode = false) {
-            const analysis = this.getScreenAnalysis();
-            const { screen } = analysis;
+            const screen = this.getScreenAnalysis();
             const detectedRatio = this.getClosestRatioGroup(screen.ratio);
 
             let html = '';
 
-            const nativeRes = analysis.native || { w: screen.width, h: screen.height, label: 'Native' };
             const isAutoSelected = isAutoMode || !currentWidth || currentWidth === 'auto';
             html += `<optgroup label="[AUTO]">`;
             html += `<option value="auto" ${isAutoSelected ? 'selected' : ''}>`;
-            html += `Auto -> ${escapeHtml(nativeRes.w)}x${escapeHtml(nativeRes.h)} (Native)`;
+            html += `Auto -> ${escapeHtml(screen.width)}x${escapeHtml(screen.height)}`;
             html += `</option>`;
             html += `</optgroup>`;
 
-            html += `<optgroup label="Native (${escapeHtml(screen.width)}x${escapeHtml(screen.height)})">`;
+            html += `<optgroup label="${escapeHtml(t('native'))}">`;
             const isNativeSelected = !isAutoSelected && currentWidth === screen.width && currentHeight === screen.height;
             html += `<option value="${escapeHtml(`${screen.width}x${screen.height}`)}" ${isNativeSelected ? 'selected' : ''}>`;
-            html += `${escapeHtml(screen.width)}x${escapeHtml(screen.height)} (Native)`;
+            html += `${escapeHtml(screen.width)}x${escapeHtml(screen.height)} (${escapeHtml(t('native'))})`;
             html += `</option>`;
             html += `</optgroup>`;
 
@@ -698,12 +592,12 @@
     const I18N = {
         languages: {
             en: 'English',
-            fr: 'Fran\u00E7ais',
+            fr: 'Français',
             de: 'Deutsch',
-            es: 'Espa\u00F1ol',
+            es: 'Español',
             it: 'Italiano',
-            pt: 'Portugu\u00EAs',
-            ru: '\u0420\u0443\u0441\u0441\u043A\u0438\u0439',
+            pt: 'Português',
+            ru: 'Русский',
             pl: 'Polski',
             uk: 'Українська',
             tr: 'Türkçe',
@@ -740,7 +634,7 @@
                 quickPresets: 'Quick Presets',
                 enableAdvanced: 'Enable Advanced Filters',
                 performanceMode: 'Performance Mode',
-                performanceModeDesc: 'Lighter GPU filters for maximum FPS (fast denoise, skip clarity on GPU) — quality settings stay intact',
+                performanceModeDesc: 'Lighter GPU filters for maximum FPS (fast denoise, no clarity). Your settings are kept.',
                 options: 'Options',
                 perfModeNotifOn: 'Performance Mode: maximum FPS',
                 perfModeNotifOff: 'Performance Mode off (max quality)',
@@ -758,11 +652,14 @@
                 apply: 'Apply',
                 reload: 'Reload',
                 reset: 'Reset',
-                settingsReset: '[<<] Settings reset to defaults.',
-                presetApplied: '[*] Preset "{name}" applied!',
+                settingsReset: 'Settings reset to defaults.',
+                presetApplied: 'Preset "{name}" applied!',
                 language: 'Language',
-                performanceMode: 'Performance Mode',
-                stretchMode: 'Stretch to Fill (No Borders)'
+                stretchMode: 'Stretch to Fill (No Borders)',
+                stretchOnNotif: 'Stretch on: borders removed',
+                stretchOffNotif: 'Stretch off',
+                screen: 'Screen',
+                native: 'native'
             },
             fr: {
                 graphicsMode: 'Graphismes',
@@ -779,7 +676,7 @@
                 resolution: 'Résolution',
                 targetResolution: 'Résolution cible',
                 videoEnhancement: 'Amélioration vidéo',
-                enableEnhancer: 'Activer l\'enhancer',
+                enableEnhancer: 'Activer l\'amélioration',
                 sharpness: 'Netteté',
                 denoise: 'Réduction du bruit',
                 deband: 'Anti-banding',
@@ -787,16 +684,16 @@
                 saturation: 'Saturation',
                 advancedFilters: 'Filtres Vidéo Avancés',
                 quickPresets: 'Présets rapides',
-                enableAdvanced: 'Activer filtres avancés',
+                enableAdvanced: 'Activer les filtres avancés',
                 performanceMode: 'Mode Performance',
-                performanceModeDesc: 'Filtres GPU plus légers pour FPS max (fast denoise, skip clarity GPU) — les réglages de qualité restent intacts',
+                performanceModeDesc: 'Filtres GPU plus légers pour un maximum de FPS (débruitage rapide, sans clarté). Tes réglages sont conservés.',
                 options: 'Options',
-                perfModeNotifOn: 'Mode Performance: FPS maximisés',
-                perfModeNotifOff: 'Mode Performance désactivé (qualité max)',
+                perfModeNotifOn: 'Mode Performance : FPS maximum',
+                perfModeNotifOff: 'Mode Performance désactivé (qualité maximum)',
                 decoderOverloadNotif: 'Décodeur vidéo surchargé : baisse la résolution ou les FPS',
                 resAppliedNotif: 'Flux maintenant en {res}',
                 resReloadNotif: 'Flux toujours en {res} : recharge la page pour appliquer',
-                presetDefault: 'Défaut',
+                presetDefault: 'Par défaut',
                 presetCinematic: 'Cinématique',
                 presetGame: 'Compétitif',
                 presetComfort: 'Confort',
@@ -806,12 +703,15 @@
                 clarity: 'Clarté',
                 apply: 'Appliquer',
                 reload: 'Recharger',
-                reset: 'Reset',
-                settingsReset: '[<<] Paramètres réinitialisés.',
-                presetApplied: '[*] Préset "{name}" appliqué!',
+                reset: 'Réinitialiser',
+                settingsReset: 'Paramètres réinitialisés.',
+                presetApplied: 'Préset "{name}" appliqué !',
                 language: 'Langue',
-                performanceMode: 'Mode Performance',
-                stretchMode: 'Étirement Complet (Sans Bordures)'
+                stretchMode: 'Étirement Complet (Sans Bordures)',
+                stretchOnNotif: 'Étirement activé : bordures supprimées',
+                stretchOffNotif: 'Étirement désactivé',
+                screen: 'Écran',
+                native: 'natif'
             },
             de: {
                 graphicsMode: 'Grafik',
@@ -830,11 +730,21 @@
                 videoEnhancement: 'Videoverbesserung',
                 enableEnhancer: 'Enhancer aktivieren',
                 sharpness: 'Schärfe',
+                denoise: 'Rauschunterdrückung',
+                deband: 'Anti-Banding',
                 contrast: 'Kontrast',
                 saturation: 'Sättigung',
                 advancedFilters: 'Erweiterte Videofilter',
                 quickPresets: 'Schnellvorlagen',
                 enableAdvanced: 'Erweiterte Filter aktivieren',
+                performanceMode: 'Leistungsmodus',
+                performanceModeDesc: 'Leichtere GPU-Filter für maximale FPS (schnelle Rauschunterdrückung, ohne Klarheit). Deine Einstellungen bleiben erhalten.',
+                options: 'Optionen',
+                perfModeNotifOn: 'Leistungsmodus: maximale FPS',
+                perfModeNotifOff: 'Leistungsmodus aus (maximale Qualität)',
+                decoderOverloadNotif: 'Videodecoder überlastet: Auflösung oder FPS verringern',
+                resAppliedNotif: 'Stream läuft jetzt in {res}',
+                resReloadNotif: 'Stream noch in {res}: Seite neu laden, um die Änderung anzuwenden',
                 presetDefault: 'Standard',
                 presetCinematic: 'Filmisch',
                 presetGame: 'Kompetitiv',
@@ -846,17 +756,20 @@
                 apply: 'Anwenden',
                 reload: 'Neu laden',
                 reset: 'Zurücksetzen',
-                settingsReset: '[<<] Einstellungen zurückgesetzt.',
-                presetApplied: '[*] Vorlage "{name}" angewendet!',
+                settingsReset: 'Einstellungen zurückgesetzt.',
+                presetApplied: 'Vorlage "{name}" angewendet!',
                 language: 'Sprache',
-                performanceMode: 'Leistungsmodus',
-                stretchMode: 'Strecken (Keine Ränder)'
+                stretchMode: 'Strecken (Keine Ränder)',
+                stretchOnNotif: 'Strecken an: Ränder entfernt',
+                stretchOffNotif: 'Strecken aus',
+                screen: 'Bildschirm',
+                native: 'nativ'
             },
             es: {
                 graphicsMode: 'Gráficos',
                 graphicsQuality: 'Calidad (FSR 1)',
                 graphicsLight: 'Ligero (equipos modestos)',
-                graphicsOff: 'Desactivado (vídeo original)',
+                graphicsOff: 'Desactivado (video original)',
                 graphicsLightNotif: 'Escalado ligero activado: más fluido en este equipo',
                 graphicsOffNotif: 'Efectos de imagen en pausa: el equipo no da abasto',
                 autoStream: 'Aligerar la transmisión si el equipo no da abasto',
@@ -869,27 +782,40 @@
                 videoEnhancement: 'Mejora de video',
                 enableEnhancer: 'Activar mejora',
                 sharpness: 'Nitidez',
+                denoise: 'Reducción de ruido',
+                deband: 'Anti-banding',
                 contrast: 'Contraste',
                 saturation: 'Saturación',
                 advancedFilters: 'Filtros de Video Avanzados',
                 quickPresets: 'Presets rápidos',
                 enableAdvanced: 'Activar filtros avanzados',
+                performanceMode: 'Modo Rendimiento',
+                performanceModeDesc: 'Filtros de GPU más ligeros para el máximo de FPS (reducción de ruido rápida, sin claridad). Tus ajustes se conservan.',
+                options: 'Opciones',
+                perfModeNotifOn: 'Modo Rendimiento: FPS al máximo',
+                perfModeNotifOff: 'Modo Rendimiento desactivado (calidad máxima)',
+                decoderOverloadNotif: 'Decodificador de video saturado: baja la resolución o los FPS',
+                resAppliedNotif: 'La transmisión ahora está en {res}',
+                resReloadNotif: 'La transmisión sigue en {res}: recarga la página para aplicar',
                 presetDefault: 'Predeterminado',
                 presetCinematic: 'Cinematográfico',
                 presetGame: 'Competitivo',
                 presetComfort: 'Confort',
                 presetPerfect: 'Calidad Perfecta',
                 presetCustom: 'Personalizado',
-                vibrance: 'Vibración',
+                vibrance: 'Viveza',
                 clarity: 'Claridad',
                 apply: 'Aplicar',
                 reload: 'Recargar',
                 reset: 'Restablecer',
-                settingsReset: '[<<] Configuración restablecida.',
-                presetApplied: '[*] Preset "{name}" aplicado!',
+                settingsReset: 'Configuración restablecida.',
+                presetApplied: '¡Preset "{name}" aplicado!',
                 language: 'Idioma',
-                performanceMode: 'Modo Rendimiento',
-                stretchMode: 'Estirar para llenar (Sin bordes)'
+                stretchMode: 'Estirar para llenar (Sin bordes)',
+                stretchOnNotif: 'Estirado activado: sin bordes',
+                stretchOffNotif: 'Estirado desactivado',
+                screen: 'Pantalla',
+                native: 'nativa'
             },
             it: {
                 graphicsMode: 'Grafica',
@@ -908,11 +834,21 @@
                 videoEnhancement: 'Miglioramento video',
                 enableEnhancer: 'Attiva miglioramento',
                 sharpness: 'Nitidezza',
+                denoise: 'Riduzione rumore',
+                deband: 'Anti-banding',
                 contrast: 'Contrasto',
                 saturation: 'Saturazione',
                 advancedFilters: 'Filtri Video Avanzati',
                 quickPresets: 'Preset rapidi',
-                enableAdvanced: 'Attiva filtri avanzi',
+                enableAdvanced: 'Attiva filtri avanzati',
+                performanceMode: 'Modalità Prestazioni',
+                performanceModeDesc: 'Filtri GPU più leggeri per il massimo degli FPS (riduzione rumore rapida, senza chiarezza). Le tue impostazioni restano invariate.',
+                options: 'Opzioni',
+                perfModeNotifOn: 'Modalità Prestazioni: FPS al massimo',
+                perfModeNotifOff: 'Modalità Prestazioni disattivata (qualità massima)',
+                decoderOverloadNotif: 'Decoder video sovraccarico: abbassa la risoluzione o gli FPS',
+                resAppliedNotif: 'Lo stream ora è in {res}',
+                resReloadNotif: 'Lo stream è ancora in {res}: ricarica la pagina per applicare',
                 presetDefault: 'Predefinito',
                 presetCinematic: 'Cinematico',
                 presetGame: 'Competitivo',
@@ -924,11 +860,14 @@
                 apply: 'Applica',
                 reload: 'Ricarica',
                 reset: 'Ripristina',
-                settingsReset: '[<<] Impostazioni ripristinate.',
-                presetApplied: '[*] Preset "{name}" applicato!',
+                settingsReset: 'Impostazioni ripristinate.',
+                presetApplied: 'Preset "{name}" applicato!',
                 language: 'Lingua',
-                performanceMode: 'Modalità Prestazioni',
-                stretchMode: 'Allunga per riempire (Senza bordi)'
+                stretchMode: 'Allunga per riempire (Senza bordi)',
+                stretchOnNotif: 'Allungamento attivo: bordi rimossi',
+                stretchOffNotif: 'Allungamento disattivato',
+                screen: 'Schermo',
+                native: 'nativa'
             },
             pt: {
                 graphicsMode: 'Gráficos',
@@ -943,31 +882,44 @@
                 autoStreamBack: 'Decodificador normal de novo: suas configurações voltaram',
                 active: 'Ativo',
                 resolution: 'Resolução',
-                targetResolution: 'Resolução alvo',
+                targetResolution: 'Resolução desejada',
                 videoEnhancement: 'Melhoria de vídeo',
                 enableEnhancer: 'Ativar melhoria',
                 sharpness: 'Nitidez',
+                denoise: 'Redução de ruído',
+                deband: 'Anti-banding',
                 contrast: 'Contraste',
                 saturation: 'Saturação',
                 advancedFilters: 'Filtros de Vídeo Avançados',
                 quickPresets: 'Presets rápidos',
-                enableAdvanced: 'Ativar - filtros avançados',
+                enableAdvanced: 'Ativar filtros avançados',
+                performanceMode: 'Modo de Desempenho',
+                performanceModeDesc: 'Filtros de GPU mais leves para o máximo de FPS (redução de ruído rápida, sem clareza). Suas configurações são mantidas.',
+                options: 'Opções',
+                perfModeNotifOn: 'Modo de Desempenho: FPS no máximo',
+                perfModeNotifOff: 'Modo de Desempenho desativado (qualidade máxima)',
+                decoderOverloadNotif: 'Decodificador de vídeo sobrecarregado: diminua a resolução ou o FPS',
+                resAppliedNotif: 'A transmissão agora está em {res}',
+                resReloadNotif: 'A transmissão ainda está em {res}: recarregue a página para aplicar',
                 presetDefault: 'Padrão',
                 presetCinematic: 'Cinematográfico',
                 presetGame: 'Competitivo',
                 presetComfort: 'Conforto',
                 presetPerfect: 'Qualidade Perfeita',
                 presetCustom: 'Personalizado',
-                vibrance: 'Vibração',
+                vibrance: 'Vivacidade',
                 clarity: 'Clareza',
                 apply: 'Aplicar',
                 reload: 'Recarregar',
                 reset: 'Redefinir',
-                settingsReset: '[<<] Configurações redefinidas.',
-                presetApplied: '[*] Preset "{name}" aplicado!',
+                settingsReset: 'Configurações redefinidas.',
+                presetApplied: 'Preset "{name}" aplicado!',
                 language: 'Idioma',
-                performanceMode: 'Modo de Desempenho',
-                stretchMode: 'Esticar (Sem bordas)'
+                stretchMode: 'Esticar (Sem bordas)',
+                stretchOnNotif: 'Tela esticada: sem bordas',
+                stretchOffNotif: 'Tela esticada desativada',
+                screen: 'Tela',
+                native: 'nativa'
             },
             ru: {
                 graphicsMode: 'Графика',
@@ -986,13 +938,23 @@
                 videoEnhancement: 'Улучшение видео',
                 enableEnhancer: 'Включить улучшение',
                 sharpness: 'Резкость',
+                denoise: 'Шумоподавление',
+                deband: 'Сглаживание градиентов',
                 contrast: 'Контраст',
                 saturation: 'Насыщенность',
                 advancedFilters: 'Расширенные видеофильтры',
                 quickPresets: 'Быстрые пресеты',
                 enableAdvanced: 'Включить расширенные фильтры',
+                performanceMode: 'Режим производительности',
+                performanceModeDesc: 'Более лёгкие фильтры GPU для максимума FPS (быстрое шумоподавление, без чёткости). Ваши настройки сохраняются.',
+                options: 'Параметры',
+                perfModeNotifOn: 'Режим производительности: максимум FPS',
+                perfModeNotifOff: 'Режим производительности выключен (максимальное качество)',
+                decoderOverloadNotif: 'Видеодекодер перегружен: снизьте разрешение или FPS',
+                resAppliedNotif: 'Поток теперь в {res}',
+                resReloadNotif: 'Поток всё ещё в {res}: перезагрузите страницу, чтобы применить',
                 presetDefault: 'По умолчанию',
-                presetCinematic: 'Кинематограф',
+                presetCinematic: 'Кинематографичный',
                 presetGame: 'Соревновательный',
                 presetComfort: 'Комфорт',
                 presetPerfect: 'Идеальное качество',
@@ -1002,11 +964,14 @@
                 apply: 'Применить',
                 reload: 'Перезагрузить',
                 reset: 'Сброс',
-                settingsReset: '[<<] Настройки сброшены.',
-                presetApplied: '[*] Пресет "{name}" применен!',
+                settingsReset: 'Настройки сброшены.',
+                presetApplied: 'Пресет "{name}" применён!',
                 language: 'Язык',
-                performanceMode: 'Режим производительности',
-                stretchMode: 'Растянуть на весь экран'
+                stretchMode: 'Растянуть на весь экран',
+                stretchOnNotif: 'Растягивание включено: без полос',
+                stretchOffNotif: 'Растягивание выключено',
+                screen: 'Экран',
+                native: 'исходное'
             },
             pl: {
                 graphicsMode: 'Grafika',
@@ -1025,11 +990,21 @@
                 videoEnhancement: 'Ulepszanie wideo',
                 enableEnhancer: 'Włącz ulepszanie',
                 sharpness: 'Ostrość',
+                denoise: 'Redukcja szumów',
+                deband: 'Wygładzanie przejść',
                 contrast: 'Kontrast',
                 saturation: 'Nasycenie',
                 advancedFilters: 'Zaawansowane filtry wideo',
                 quickPresets: 'Szybkie presety',
                 enableAdvanced: 'Włącz zaawansowane filtry',
+                performanceMode: 'Tryb wydajności',
+                performanceModeDesc: 'Lżejsze filtry GPU dla maksymalnej liczby FPS (szybka redukcja szumów, bez klarowności). Twoje ustawienia zostają zachowane.',
+                options: 'Opcje',
+                perfModeNotifOn: 'Tryb wydajności: maksymalne FPS',
+                perfModeNotifOff: 'Tryb wydajności wyłączony (maksymalna jakość)',
+                decoderOverloadNotif: 'Dekoder wideo przeciążony: zmniejsz rozdzielczość lub FPS',
+                resAppliedNotif: 'Strumień działa teraz w {res}',
+                resReloadNotif: 'Strumień nadal w {res}: odśwież stronę, aby zastosować',
                 presetDefault: 'Domyślny',
                 presetCinematic: 'Kinowy',
                 presetGame: 'Rywalizacja',
@@ -1041,11 +1016,14 @@
                 apply: 'Zastosuj',
                 reload: 'Odśwież',
                 reset: 'Resetuj',
-                settingsReset: '[<<] Ustawienia zresetowane.',
-                presetApplied: '[*] Preset "{name}" zastosowany!',
+                settingsReset: 'Ustawienia zresetowane.',
+                presetApplied: 'Preset "{name}" zastosowany!',
                 language: 'Język',
-                performanceMode: 'Tryb wydajności',
-                stretchMode: 'Rozciągnij (Bez ramek)'
+                stretchMode: 'Rozciągnij (Bez ramek)',
+                stretchOnNotif: 'Rozciąganie włączone: bez ramek',
+                stretchOffNotif: 'Rozciąganie wyłączone',
+                screen: 'Ekran',
+                native: 'natywna'
             },
             uk: {
                 graphicsMode: 'Графіка',
@@ -1064,13 +1042,23 @@
                 videoEnhancement: 'Покращення відео',
                 enableEnhancer: 'Увімкнути покращення',
                 sharpness: 'Різкість',
+                denoise: 'Шумозаглушення',
+                deband: 'Згладжування градієнтів',
                 contrast: 'Контраст',
                 saturation: 'Насиченість',
                 advancedFilters: 'Розширені відеофільтри',
                 quickPresets: 'Швидкі пресети',
                 enableAdvanced: 'Увімкнути розширені фільтри',
+                performanceMode: 'Режим продуктивності',
+                performanceModeDesc: 'Легші фільтри GPU для максимуму FPS (швидке шумозаглушення, без чіткості). Ваші налаштування зберігаються.',
+                options: 'Параметри',
+                perfModeNotifOn: 'Режим продуктивності: максимум FPS',
+                perfModeNotifOff: 'Режим продуктивності вимкнено (максимальна якість)',
+                decoderOverloadNotif: 'Відеодекодер перевантажено: зменште роздільну здатність або FPS',
+                resAppliedNotif: 'Потік тепер у {res}',
+                resReloadNotif: 'Потік досі у {res}: перезавантажте сторінку, щоб застосувати',
                 presetDefault: 'За замовчуванням',
-                presetCinematic: 'Кінематограф',
+                presetCinematic: 'Кінематографічний',
                 presetGame: 'Змагальний',
                 presetComfort: 'Комфорт',
                 presetPerfect: 'Ідеальна якість',
@@ -1080,11 +1068,14 @@
                 apply: 'Застосувати',
                 reload: 'Перезавантажити',
                 reset: 'Скинути',
-                settingsReset: '[<<] Налаштування скинуто.',
-                presetApplied: '[*] Пресет "{name}" застосовано!',
+                settingsReset: 'Налаштування скинуто.',
+                presetApplied: 'Пресет "{name}" застосовано!',
                 language: 'Мова',
-                stretchMode: 'Розтягнути (Без окраїв)',
-                performanceMode: 'Режим продуктивності',
+                stretchMode: 'Розтягнути (Без полів)',
+                stretchOnNotif: 'Розтягування увімкнено: без полів',
+                stretchOffNotif: 'Розтягування вимкнено',
+                screen: 'Екран',
+                native: 'рідна'
             },
             tr: {
                 graphicsMode: 'Grafik',
@@ -1103,11 +1094,21 @@
                 videoEnhancement: 'Video iyileştirme',
                 enableEnhancer: 'İyileştiriciyi etkinleştir',
                 sharpness: 'Keskinlik',
+                denoise: 'Gürültü azaltma',
+                deband: 'Renk bandı giderme',
                 contrast: 'Kontrast',
                 saturation: 'Doygunluk',
                 advancedFilters: 'Gelişmiş Video Filtreleri',
                 quickPresets: 'Hızlı presetler',
                 enableAdvanced: 'Gelişmiş filtreleri etkinleştir',
+                performanceMode: 'Performans Modu',
+                performanceModeDesc: 'En yüksek FPS için daha hafif GPU filtreleri (hızlı gürültü azaltma, netlik yok). Ayarların korunur.',
+                options: 'Seçenekler',
+                perfModeNotifOn: 'Performans Modu: en yüksek FPS',
+                perfModeNotifOff: 'Performans Modu kapalı (en yüksek kalite)',
+                decoderOverloadNotif: 'Video çözücü aşırı yüklü: çözünürlüğü veya FPS\'yi düşür',
+                resAppliedNotif: 'Yayın artık {res}',
+                resReloadNotif: 'Yayın hâlâ {res}: uygulamak için sayfayı yenile',
                 presetDefault: 'Varsayılan',
                 presetCinematic: 'Sinematik',
                 presetGame: 'Rekabetçi',
@@ -1119,11 +1120,14 @@
                 apply: 'Uygula',
                 reload: 'Yenile',
                 reset: 'Sıfırla',
-                settingsReset: '[<<] Ayarlar sıfırlandı.',
-                presetApplied: '[*] Preset "{name}" uygulandı!',
+                settingsReset: 'Ayarlar sıfırlandı.',
+                presetApplied: 'Preset "{name}" uygulandı!',
                 language: 'Dil',
-                performanceMode: 'Performans Modu',
-                stretchMode: 'Ekrana Sığdır (Kenarlıksız)'
+                stretchMode: 'Ekrana Yay (Kenarlıksız)',
+                stretchOnNotif: 'Ekrana yayma açık: kenarlıklar kaldırıldı',
+                stretchOffNotif: 'Ekrana yayma kapalı',
+                screen: 'Ekran',
+                native: 'yerel'
             },
             cs: {
                 graphicsMode: 'Grafika',
@@ -1142,27 +1146,40 @@
                 videoEnhancement: 'Vylepšení videa',
                 enableEnhancer: 'Povolit vylepšení',
                 sharpness: 'Ostrost',
+                denoise: 'Potlačení šumu',
+                deband: 'Vyhlazení přechodů',
                 contrast: 'Kontrast',
                 saturation: 'Sytost',
                 advancedFilters: 'Pokročilé video filtry',
                 quickPresets: 'Rychlé presety',
                 enableAdvanced: 'Povolit pokročilé filtry',
+                performanceMode: 'Režim výkonu',
+                performanceModeDesc: 'Lehčí filtry GPU pro maximální FPS (rychlé potlačení šumu, bez zřetelnosti). Tvoje nastavení zůstává zachováno.',
+                options: 'Možnosti',
+                perfModeNotifOn: 'Režim výkonu: maximální FPS',
+                perfModeNotifOff: 'Režim výkonu vypnut (maximální kvalita)',
+                decoderOverloadNotif: 'Dekodér videa je přetížený: sniž rozlišení nebo FPS',
+                resAppliedNotif: 'Stream nyní běží v {res}',
+                resReloadNotif: 'Stream je stále v {res}: pro použití obnov stránku',
                 presetDefault: 'Výchozí',
                 presetCinematic: 'Filmový',
                 presetGame: 'Soutěžní',
                 presetComfort: 'Komfort',
                 presetPerfect: 'Dokonalá Kvalita',
-                presetCustom: 'Vlastné',
+                presetCustom: 'Vlastní',
                 vibrance: 'Živost',
-                clarity: 'Čistota',
+                clarity: 'Zřetelnost',
                 apply: 'Použít',
-                reload: 'Obnovit',
-                reset: 'Obnovit',
-                settingsReset: '[<<] Nastavení obnoveno. Obnovte stránku.',
-                presetApplied: '[*] Preset "{name}" použit!',
+                reload: 'Načíst znovu',
+                reset: 'Resetovat',
+                settingsReset: 'Nastavení obnoveno.',
+                presetApplied: 'Preset "{name}" použit!',
                 language: 'Jazyk',
-                performanceMode: 'Režim výkonu',
-                stretchMode: 'Roztáhnout na celou obrazovku'
+                stretchMode: 'Roztáhnout na celou obrazovku',
+                stretchOnNotif: 'Roztažení zapnuto: bez okrajů',
+                stretchOffNotif: 'Roztažení vypnuto',
+                screen: 'Obrazovka',
+                native: 'nativní'
             },
             hu: {
                 graphicsMode: 'Grafika',
@@ -1177,15 +1194,25 @@
                 autoStreamBack: 'A dekóder újra bírja: a stream beállításaid visszaálltak',
                 active: 'Aktív',
                 resolution: 'Felbontás',
-                targetResolution: 'Cél felbontás',
-                videoEnhancement: 'Videó javítás',
+                targetResolution: 'Célfelbontás',
+                videoEnhancement: 'Videójavítás',
                 enableEnhancer: 'Javító engedélyezése',
                 sharpness: 'Élesség',
+                denoise: 'Zajszűrés',
+                deband: 'Sávosodás csökkentése',
                 contrast: 'Kontraszt',
                 saturation: 'Telítettség',
                 advancedFilters: 'Haladó videó szűrők',
                 quickPresets: 'Gyors presetek',
                 enableAdvanced: 'Haladó szűrők engedélyezése',
+                performanceMode: 'Teljesítmény mód',
+                performanceModeDesc: 'Könnyebb GPU-szűrők a maximális FPS-ért (gyors zajszűrés, tisztaság nélkül). A beállításaid megmaradnak.',
+                options: 'Beállítások',
+                perfModeNotifOn: 'Teljesítmény mód: maximális FPS',
+                perfModeNotifOff: 'Teljesítmény mód kikapcsolva (maximális minőség)',
+                decoderOverloadNotif: 'A videódekóder túlterhelt: csökkentsd a felbontást vagy az FPS-t',
+                resAppliedNotif: 'A stream mostantól {res}',
+                resReloadNotif: 'A stream még mindig {res}: az alkalmazáshoz töltsd újra az oldalt',
                 presetDefault: 'Alapértelmezett',
                 presetCinematic: 'Filmes',
                 presetGame: 'Verseny',
@@ -1197,11 +1224,14 @@
                 apply: 'Alkalmaz',
                 reload: 'Újratöltés',
                 reset: 'Visszaállítás',
-                settingsReset: '[<<] Beállítások visszaállítva. Töltse újra az oldalt.',
-                presetApplied: '[*] Preset "{name}" alkalmazva!',
+                settingsReset: 'Beállítások visszaállítva.',
+                presetApplied: 'Preset "{name}" alkalmazva!',
                 language: 'Nyelv',
-                performanceMode: 'Teljesítmény mód',
-                stretchMode: 'Kitöltés a képernyőn (Keret nélkül)'
+                stretchMode: 'Képernyő kitöltése (Keret nélkül)',
+                stretchOnNotif: 'Kitöltés bekapcsolva: keret nélkül',
+                stretchOffNotif: 'Kitöltés kikapcsolva',
+                screen: 'Képernyő',
+                native: 'natív'
             },
             ro: {
                 graphicsMode: 'Grafică',
@@ -1220,11 +1250,21 @@
                 videoEnhancement: 'Îmbunătățire video',
                 enableEnhancer: 'Activare îmbunătățire',
                 sharpness: 'Claritate',
+                denoise: 'Reducerea zgomotului',
+                deband: 'Anti-banding',
                 contrast: 'Contrast',
                 saturation: 'Saturație',
                 advancedFilters: 'Filtre Video Avansate',
                 quickPresets: 'Preseturi rapide',
                 enableAdvanced: 'Activare filtre avansate',
+                performanceMode: 'Mod Performanță',
+                performanceModeDesc: 'Filtre GPU mai ușoare pentru FPS maxim (reducere rapidă a zgomotului, fără limpezime). Setările tale se păstrează.',
+                options: 'Opțiuni',
+                perfModeNotifOn: 'Mod Performanță: FPS maxim',
+                perfModeNotifOff: 'Mod Performanță dezactivat (calitate maximă)',
+                decoderOverloadNotif: 'Decodor video supraîncărcat: redu rezoluția sau FPS-ul',
+                resAppliedNotif: 'Streamul este acum la {res}',
+                resReloadNotif: 'Streamul este încă la {res}: reîncarcă pagina pentru a aplica',
                 presetDefault: 'Implicit',
                 presetCinematic: 'Cinematic',
                 presetGame: 'Competitiv',
@@ -1236,11 +1276,14 @@
                 apply: 'Aplică',
                 reload: 'Reîncarcă',
                 reset: 'Resetare',
-                settingsReset: '[<<] Setări resetate. Reîncarcați pagina.',
-                presetApplied: '[*] Preset "{name}" aplicat!',
+                settingsReset: 'Setări resetate.',
+                presetApplied: 'Preset "{name}" aplicat!',
                 language: 'Limbă',
-                performanceMode: 'Mod Performanță',
-                stretchMode: 'Întinde pe tot ecranul'
+                stretchMode: 'Întinde pe tot ecranul',
+                stretchOnNotif: 'Întindere activată: fără margini',
+                stretchOffNotif: 'Întindere dezactivată',
+                screen: 'Ecran',
+                native: 'nativă'
             },
             sk: {
                 graphicsMode: 'Grafika',
@@ -1259,11 +1302,21 @@
                 videoEnhancement: 'Vylepšenie videa',
                 enableEnhancer: 'Povoliť vylepšenie',
                 sharpness: 'Ostrosť',
+                denoise: 'Potlačenie šumu',
+                deband: 'Vyhladenie prechodov',
                 contrast: 'Kontrast',
                 saturation: 'Sýtosť',
                 advancedFilters: 'Pokročilé video filtre',
                 quickPresets: 'Rýchle presety',
                 enableAdvanced: 'Povoliť pokročilé filtre',
+                performanceMode: 'Režim výkonu',
+                performanceModeDesc: 'Ľahšie filtre GPU pre maximálne FPS (rýchle potlačenie šumu, bez zreteľnosti). Tvoje nastavenia zostávajú zachované.',
+                options: 'Možnosti',
+                perfModeNotifOn: 'Režim výkonu: maximálne FPS',
+                perfModeNotifOff: 'Režim výkonu vypnutý (maximálna kvalita)',
+                decoderOverloadNotif: 'Dekodér videa je preťažený: zníž rozlíšenie alebo FPS',
+                resAppliedNotif: 'Stream teraz beží v {res}',
+                resReloadNotif: 'Stream je stále v {res}: pre použitie obnov stránku',
                 presetDefault: 'Predvolené',
                 presetCinematic: 'Filmový',
                 presetGame: 'Súťažný',
@@ -1271,15 +1324,18 @@
                 presetPerfect: 'Dokonalá Kvalita',
                 presetCustom: 'Vlastné',
                 vibrance: 'Živosť',
-                clarity: 'Čistota',
+                clarity: 'Zreteľnosť',
                 apply: 'Použiť',
-                reload: 'Obnoviť',
-                reset: 'Obnoviť',
-                settingsReset: '[<<] Nastavenia obnovené. Obnovte stránku.',
-                presetApplied: '[*] Preset "{name}" použitý!',
+                reload: 'Načítať znova',
+                reset: 'Resetovať',
+                settingsReset: 'Nastavenia obnovené.',
+                presetApplied: 'Preset "{name}" použitý!',
                 language: 'Jazyk',
-                performanceMode: 'Režim výkonu',
-                stretchMode: 'Roztiahnuť (Bez okrajov)'
+                stretchMode: 'Roztiahnuť (Bez okrajov)',
+                stretchOnNotif: 'Roztiahnutie zapnuté: bez okrajov',
+                stretchOffNotif: 'Roztiahnutie vypnuté',
+                screen: 'Obrazovka',
+                native: 'natívne'
             },
             sv: {
                 graphicsMode: 'Grafik',
@@ -1298,11 +1354,21 @@
                 videoEnhancement: 'Videoförbättring',
                 enableEnhancer: 'Aktivera förbättring',
                 sharpness: 'Skärpa',
+                denoise: 'Brusreducering',
+                deband: 'Bandningsreducering',
                 contrast: 'Kontrast',
                 saturation: 'Mättnad',
                 advancedFilters: 'Avancerade videofilter',
                 quickPresets: 'Snabbförinställningar',
                 enableAdvanced: 'Aktivera avancerade filter',
+                performanceMode: 'Prestandaläge',
+                performanceModeDesc: 'Lättare GPU-filter för maximal FPS (snabb brusreducering, utan klarhet). Dina inställningar behålls.',
+                options: 'Alternativ',
+                perfModeNotifOn: 'Prestandaläge: maximal FPS',
+                perfModeNotifOff: 'Prestandaläge av (maximal kvalitet)',
+                decoderOverloadNotif: 'Videoavkodaren är överbelastad: sänk upplösningen eller FPS',
+                resAppliedNotif: 'Strömmen är nu i {res}',
+                resReloadNotif: 'Strömmen är fortfarande i {res}: ladda om sidan för att tillämpa',
                 presetDefault: 'Standard',
                 presetCinematic: 'Filmisk',
                 presetGame: 'Tävling',
@@ -1314,24 +1380,25 @@
                 apply: 'Tillämpa',
                 reload: 'Ladda om',
                 reset: 'Återställ',
-                settingsReset: '[<<] Inställningar återställda.',
-                presetApplied: '[*] Förinställning "{name}" tillämpad!',
+                settingsReset: 'Inställningar återställda.',
+                presetApplied: 'Förinställning "{name}" tillämpad!',
                 language: 'Språk',
-                performanceMode: 'Prestandaläge',
-                stretchMode: 'Sträck ut (Utan kanter)'
+                stretchMode: 'Sträck ut (Utan kanter)',
+                stretchOnNotif: 'Utsträckning på: inga kanter',
+                stretchOffNotif: 'Utsträckning av',
+                screen: 'Skärm',
+                native: 'ursprunglig'
             }
         }
     };
 
     let currentLang = 'en';
 
+    // The user's choice, else the first browser language the script speaks (pt-BR gives pt)
     function detectLanguage() {
-        if (CONFIG.language && CONFIG.language !== 'auto') {
-            return CONFIG.language;
-        }
-
-        const browserLang = (navigator.language || navigator.userLanguage || 'en').substring(0, 2).toLowerCase();
-        return I18N.translations[browserLang] ? browserLang : 'en';
+        if (I18N.translations[CONFIG.language]) return CONFIG.language;
+        const tags = navigator.languages?.length ? navigator.languages : [navigator.language || 'en'];
+        return tags.map((tag) => tag.split('-')[0].toLowerCase()).find((code) => I18N.translations[code]) || 'en';
     }
 
     function t(key, params = {}) {
@@ -1339,8 +1406,6 @@
 
         return translation.replace(/\{(\w+)\}/g, (match, param) => params[param] || match);
     }
-
-    currentLang = detectLanguage();
 
     // SVG ICONS
 
@@ -1361,10 +1426,9 @@
     // UI STYLES - BOOSTEROID THEME
 
     const OPTIMIZER_STYLES = `
-        /* OPTIMIZER+ CSS - Native Boosteroid Typography & Layout                     */
+        /* OPTIMIZER+ CSS - Native Boosteroid Typography & Layout */
 
         /* Mobile/PWA Fix for .m_lan_wrapper scrollability (iOS Landscape) */
-        .m_lan_wrapper.menu-open,
         .m_lan_wrapper {
             overflow-y: auto !important;
             overflow-x: hidden !important;
@@ -1399,9 +1463,9 @@
             margin: 0 !important;
             padding: 0 !important;
             border: none !important;
-            object-fit: fill !important; 
+            object-fit: fill !important;
             object-position: center !important;
-            transform: none !important; 
+            transform: none !important;
             position: fixed !important;
             left: 0 !important;
             top: 0 !important;
@@ -1427,10 +1491,6 @@
             visibility: visible !important;
             opacity: 1 !important;
             height: auto !important;
-        }
-
-        /* Menu Title - inherit native Boosteroid styles, no overrides */
-        .optimizer-injected .menu_title {
         }
 
         /* Menu Switch Block - Row Container */
@@ -1568,29 +1628,7 @@
             border-radius: 2px;
         }
 
-        /* Toggle Switch — Inherits native Boosteroid .switch.toggle-switch styles */
-
-        /* Gray out disabled elements (Performance Mode active) */
-        .optimizer-injected input[disabled],
-        .optimizer-injected select[disabled],
-        .optimizer-injected .switch input[disabled] + .slider.round {
-            opacity: 0.4 !important;
-            pointer-events: none !important;
-            cursor: not-allowed !important;
-        }
-
-        .optimizer-injected .optimizer-slider:has(input[disabled]) {
-            opacity: 0.4 !important;
-            pointer-events: none !important;
-            cursor: not-allowed !important;
-        }
-
-        .optimizer-injected .menu_switch_block:has(input[disabled]) {
-            opacity: 0.5 !important;
-            pointer-events: none !important;
-        }
-
-        /* SELECT - Dropdowns                                                         */
+        /* SELECT - Dropdowns */
 
         .optimizer-injected select,
         .optimizer-injected .optimizer-select {
@@ -1623,7 +1661,7 @@
             color: #fff;
         }
 
-        /* PRESETS - Button Grid                                                      */
+        /* PRESETS - Button Grid */
 
         .optimizer-injected .optimizer-presets {
             display: flex;
@@ -1666,7 +1704,7 @@
             color: #fff;
         }
 
-        /* STATUS INDICATOR                                                           */
+        /* STATUS INDICATOR */
 
         .optimizer-injected .optimizer-status-dot {
             width: 6px;
@@ -1681,7 +1719,7 @@
             50% { opacity: 0.5; }
         }
 
-        /* BUTTONS                                                                    */
+        /* BUTTONS */
 
         .optimizer-injected .optimizer-btn {
             font-family: inherit;
@@ -1720,25 +1758,7 @@
             flex-shrink: 0;
         }
 
-        /* NOTIFICATION                                                               */
-
-        #optimizer-notification {
-            position: fixed;
-            bottom: 80px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(15, 15, 25, 0.95);
-            border: 1px solid rgba(0, 163, 255, 0.3);
-            color: #fff;
-            padding: 12px 20px;
-            border-radius: 8px;
-            font-size: 13px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-            z-index: 100000;
-            backdrop-filter: blur(10px);
-        }
-
-        /* RESPONSIVE                                                                 */
+        /* RESPONSIVE */
 
         @media (max-width: 767px) {
             .optimizer-injected .menu_title_group p {
@@ -2149,18 +2169,11 @@
         console.log('[Optimizer+] CSS injected with Boosteroid-native typography');
     }
 
-    // WINDOW CONTEXT
-
-    // @grant none: window is the page window, no sandbox
-    let windowCtx = window;
-
     // SESSION STATE
 
     const SessionState = {
         isGameActive: false,
-        isMenuOpen: false,
         isUIInjected: false,
-        videoElement: null,
         lastSessionId: null,
         lastCheckTime: 0,
         retryCount: 0,
@@ -2168,9 +2181,7 @@
 
         reset() {
             this.isGameActive = false;
-            this.isMenuOpen = false;
             this.isUIInjected = false;
-            this.videoElement = null;
             this.lastSessionId = null;
             this.retryCount = 0;
             document.querySelectorAll('.optimizer-injected').forEach(el => el.remove());
@@ -2179,7 +2190,7 @@
         hasSessionChanged() {
             const currentSessionId = this.extractSessionId();
             if (currentSessionId && this.lastSessionId && currentSessionId !== this.lastSessionId) {
-                console.log(`[Optimizer+] Changement de session détecté: ${this.lastSessionId} -> ${currentSessionId}`);
+                console.log(`[Optimizer+] Session changed: ${this.lastSessionId} -> ${currentSessionId}`);
                 return true;
             }
             if (currentSessionId) {
@@ -2201,15 +2212,13 @@
         },
 
         forceReinject() {
-            console.log('[Optimizer+] Réinjection forcée de l\'UI');
+            console.log('[Optimizer+] Forced UI reinjection');
 
             const oldUI = document.querySelectorAll('.optimizer-injected');
             oldUI.forEach(el => el.remove());
 
             this.isUIInjected = false;
             this.retryCount = 0;
-
-            return true;
         },
 
         selfHeal() {
@@ -2229,12 +2238,12 @@
 
             // Inconsistent state: UI flagged as injected but missing or incomplete in the active menu
             if (this.isUIInjected && (!activeMenu || !isUIFullyInjected(activeMenu))) {
-                console.log('[Optimizer+] Self-heal: UI marquée présente mais absente ou incomplète dans le menu actif');
+                console.log('[Optimizer+] Self-heal: UI flagged as present but missing or incomplete in the open menu');
                 this.isUIInjected = false;
                 this.retryCount++;
 
                 if (this.retryCount > this.maxRetries) {
-                    console.warn('[Optimizer+] Max retries atteint, reset complet');
+                    console.warn('[Optimizer+] Max retries reached, full reset');
                     this.reset();
                 }
                 return true;
@@ -2242,7 +2251,7 @@
 
             // UI present in the DOM but not flagged
             if (!this.isUIInjected && document.querySelector('.optimizer-injected')) {
-                console.log('[Optimizer+] Self-heal: UI présente mais pas marquée');
+                console.log('[Optimizer+] Self-heal: UI present but not flagged');
                 this.isUIInjected = true;
                 return true;
             }
@@ -2267,7 +2276,7 @@
             try {
                 localStorage.setItem('optimizer_' + key, JSON.stringify(value));
             } catch (e) {
-                console.warn('[Optimizer+] Erreur sauvegarde:', e);
+                console.warn('[Optimizer+] Save failed:', e);
             }
         }
     };
@@ -2324,7 +2333,7 @@
     console.log('[Optimizer+] Saved resolution at startup: ' + JSON.stringify(savedConfig && savedConfig.resolution) + ' | new session: ' + !!isNewSession);
     if (savedConfig) {
         if (isNewSession) {
-            console.log('[Optimizer+] Nouvelle session d\u00E9tect\u00E9e, reset des presets');
+            console.log('[Optimizer+] New session, presets reset');
             savedConfig.filters = JSON.parse(JSON.stringify(DEFAULT_CONFIG.filters));
             // A new session restores the default settings but never turns the enhancer back on
             // behind the user's back (Reset turns it off)
@@ -2365,9 +2374,8 @@
         CONFIG.resolution.isAuto = true;
     }
 
-    // detectLanguage() first ran before the saved config was loaded
     currentLang = detectLanguage();
-    console.log(`[Optimizer+] Langue active: ${currentLang} (config: ${CONFIG.language})`);
+    console.log(`[Optimizer+] Language: ${currentLang} (config: ${CONFIG.language})`);
 
     // HOOK RESOLUTION
 
@@ -2415,8 +2423,8 @@
         if (CONFIG.resolution.isAuto) {
             // Undo a manual choice made earlier in this page
             for (const prop of ['width', 'height', 'availWidth', 'availHeight']) delete window.screen[prop];
-            if (_realDprDescriptor) Object.defineProperty(windowCtx, 'devicePixelRatio', _realDprDescriptor);
-            console.log(`[Optimizer+] Résolution auto (native): ${_realScreen.width}x${_realScreen.height} @${_realScreen.pixelRatio}x`);
+            if (_realDprDescriptor) Object.defineProperty(window, 'devicePixelRatio', _realDprDescriptor);
+            console.log(`[Optimizer+] Auto resolution (native): ${_realScreen.width}x${_realScreen.height} @${_realScreen.pixelRatio}x`);
             CONFIG.resolution.width = _realScreen.width;
             CONFIG.resolution.height = _realScreen.height;
             CONFIG.resolution.pixelRatio = _realScreen.pixelRatio;
@@ -2448,7 +2456,7 @@
                 } catch (e) { /* not redefinable in this browser */ }
             }
 
-            Object.defineProperty(windowCtx, 'devicePixelRatio', {
+            Object.defineProperty(window, 'devicePixelRatio', {
                 get: () => zoomedRatio(pixelRatio),
                 configurable: true
             });
@@ -2468,10 +2476,10 @@
 
         // Codec support is never faked: lying causes software decoding.
 
-        if (windowCtx.MediaCapabilities && windowCtx.MediaCapabilities.prototype.decodingInfo) {
-            const originalDecodingInfo = windowCtx.MediaCapabilities.prototype.decodingInfo;
+        if (window.MediaCapabilities && window.MediaCapabilities.prototype.decodingInfo) {
+            const originalDecodingInfo = window.MediaCapabilities.prototype.decodingInfo;
 
-            windowCtx.MediaCapabilities.prototype.decodingInfo = function (config) {
+            window.MediaCapabilities.prototype.decodingInfo = function (config) {
                 return originalDecodingInfo.call(this, config).then(result => {
                     if (config.video) {
                         // HDR queries are answered "unsupported": see SDR STREAM
@@ -2490,7 +2498,7 @@
             };
         }
 
-        console.log('[Optimizer+] Hooks codecs install\u00E9s (AV1, HEVC, VP9)');
+        console.log('[Optimizer+] Codec hooks installed');
     }
 
     // HOOK BITRATE
@@ -2551,7 +2559,6 @@
 
         // Boosteroid's SDP carries no b=AS/b=TIAS, so both are inserted when absent
 
-        // b=AS (kbps)
         if (sdp.includes('b=AS:')) {
             sdp = sdp.replace(/b=AS:\d+/g, `b=AS:${asKbps}`);
         } else {
@@ -2561,9 +2568,8 @@
             );
         }
 
-        if (DEBUG_LOGS && sdp.includes('b=AS:')) console.log(`[Optimizer+] [SDP] b=AS injecté/remplacé → ${asKbps} kbps (${isAnswer ? 'answer' : 'offer'})`);
+        if (DEBUG_LOGS && sdp.includes('b=AS:')) console.log(`[Optimizer+] [SDP] b=AS set to ${asKbps} kbps (${isAnswer ? 'answer' : 'offer'})`);
 
-        // b=TIAS (bps)
         if (sdp.includes('b=TIAS:')) {
             sdp = sdp.replace(/b=TIAS:\d+/g, `b=TIAS:${CONFIG.streaming.maxBitrate}`);
         } else {
@@ -2573,11 +2579,11 @@
             );
         }
 
-        if (DEBUG_LOGS && sdp.includes('b=TIAS:')) console.log(`[Optimizer+] [SDP] b=TIAS présent → ${CONFIG.streaming.maxBitrate} bps (${isAnswer ? 'answer' : 'offer'})`);
+        if (DEBUG_LOGS && sdp.includes('b=TIAS:')) console.log(`[Optimizer+] [SDP] b=TIAS set to ${CONFIG.streaming.maxBitrate} bps (${isAnswer ? 'answer' : 'offer'})`);
 
         if (DEBUG_LOGS) {
             const vm = sdp.match(/m=video[^\r\n]*/);
-            if (vm) console.log(`[Optimizer+] [SDP] ligne vidéo résultante: ${vm[0].slice(0, 80)}`);
+            if (vm) console.log(`[Optimizer+] [SDP] video line: ${vm[0].slice(0, 80)}`);
         }
 
         return sdp;
@@ -2623,7 +2629,6 @@
                 /(m=video \d+ [A-Z/]+ )(\d[\d ]*)/g,
                 (match, prefix, payloads) => {
                     const pts = payloads.trim().split(/\s+/);
-                    // AV1 and its RTX first
                     const av1 = pts.filter(p => first.includes(p));
                     const rest = pts.filter(p => !first.includes(p));
                     if (av1.length > 0) {
@@ -2923,8 +2928,8 @@
 
         // HOOK RTCPeerConnection
 
-        if (windowCtx.RTCPeerConnection) {
-            const OriginalRTCPeerConnection = windowCtx.RTCPeerConnection;
+        if (window.RTCPeerConnection) {
+            const OriginalRTCPeerConnection = window.RTCPeerConnection;
 
             const createWrappedPC = function (config, constraints) {
                 if (config) {
@@ -3049,7 +3054,7 @@
                         if (!ch || ch._optHooked) return;
                         ch._optHooked = true;
                         const label = ch.label || 'remote';
-                        console.log(`[Optimizer+] [DC] bridge actif (${label}) — commandes serveur visibles avec localStorage optimizer_debug=1`);
+                        console.log(`[Optimizer+] [DC] bridge active (${label})`);
                         const parsePayload = (raw) => {
                             let txt = raw;
                             if (txt instanceof ArrayBuffer) txt = new TextDecoder().decode(txt);
@@ -3129,7 +3134,7 @@
             };
 
             // Proxy keeps statics, prototype, instanceof and .constructor intact
-            windowCtx.RTCPeerConnection = new Proxy(OriginalRTCPeerConnection, {
+            window.RTCPeerConnection = new Proxy(OriginalRTCPeerConnection, {
                 construct(target, args) {
                     return createWrappedPC(args[0], args[1]);
                 }
@@ -3137,9 +3142,9 @@
 
             // WebSocket bridge (debug only): logs Boosteroid's control channel
             {
-                if (DEBUG_LOGS && !windowCtx._optWsHooked) {
-                    windowCtx._optWsHooked = true;
-                    const OriginalWebSocket = windowCtx.WebSocket;
+                if (DEBUG_LOGS && !window._optWsHooked) {
+                    window._optWsHooked = true;
+                    const OriginalWebSocket = window.WebSocket;
                     if (OriginalWebSocket && typeof OriginalWebSocket === 'function') {
                         const WsBridge = function (url, protocols) {
                             const ws = protocols ? new OriginalWebSocket(url, protocols) : new OriginalWebSocket(url);
@@ -3148,7 +3153,7 @@
                                     const u = String(url || '').replace(/^(wss?:\/\/)/, '').slice(0, 60);
                                     if (!ws._optAnnounced) {
                                         ws._optAnnounced = true;
-                                        console.log(`[Optimizer+] [WS] contrôle actif (${u}) — commandes serveur visibles avec localStorage optimizer_debug=1`);
+                                        console.log(`[Optimizer+] [WS] bridge active (${u})`);
                                     }
                                 });
                                 ws.addEventListener('message', (ev) => {
@@ -3178,10 +3183,10 @@
                                         else txt = String(txt || '');
                                         if (txt && txt.length <= 512) {
                                             if (DEBUG_LOGS && /sdp|message|answer|offer|convertt|video|quality/i.test(txt)) {
-                                                console.log(`[Optimizer+] [WS] ⇒ (envoyé) ${txt.slice(0, 200)}`);
+                                                console.log(`[Optimizer+] [WS] ⇒ (sent) ${txt.slice(0, 200)}`);
                                             }
                                             if (/b=AS|b=TIAS|x-google-min/i.test(txt)) {
-                                                console.log('[Optimizer+] [WS] ⇒ *** ANSWER MUNGÉE DÉTECTÉE DANS L\'ENVOI (b=AS retenu) — munging quitte le client ✓ ***');
+                                                console.log('[Optimizer+] [WS] ⇒ munged answer sent (b=AS kept)');
                                             }
                                         }
                                     } catch (e) { /* never blocking */ }
@@ -3192,14 +3197,13 @@
                         };
                         WsBridge.prototype = OriginalWebSocket.prototype;
                         ['CONNECTING', 'OPEN', 'CLOSING', 'CLOSED'].forEach(k => { if (k in OriginalWebSocket) WsBridge[k] = OriginalWebSocket[k]; });
-                        windowCtx.WebSocket = WsBridge;
-                        console.log('[Optimizer+] Hook WebSocket installé');
+                        window.WebSocket = WsBridge;
+                        console.log('[Optimizer+] WebSocket hook installed');
                     }
                 }
             }
-            console.log('[Optimizer+] Hook RTCPeerConnection installé');
+            console.log('[Optimizer+] RTCPeerConnection hook installed');
         }
-
     }
 
     // Boosteroid multiplies every mouse move by requested width / width of the picture on the page.
@@ -3323,8 +3327,7 @@
     // HOOK PERFORMANCE
 
     function hookPerformance() {
-        // AudioContext latency
-        const OriginalAudioContext = windowCtx.AudioContext || windowCtx.webkitAudioContext;
+        const OriginalAudioContext = window.AudioContext || window.webkitAudioContext;
         if (OriginalAudioContext) {
             const WrappedAudioContext = new Proxy(OriginalAudioContext, {
                 construct(target, args) {
@@ -3335,8 +3338,8 @@
                     return new target(opt);
                 }
             });
-            windowCtx.AudioContext = WrappedAudioContext;
-            if (windowCtx.webkitAudioContext) windowCtx.webkitAudioContext = WrappedAudioContext;
+            window.AudioContext = WrappedAudioContext;
+            if (window.webkitAudioContext) window.webkitAudioContext = WrappedAudioContext;
             console.log('[Optimizer+] AudioContext latency optimization active (latencyHint: interactive)');
         }
 
@@ -3358,7 +3361,7 @@
             } catch (e) { /* page without Boosteroid's input handler */ }
         });
 
-        console.log('[Optimizer+] Hooks performance install\u00E9s');
+        console.log('[Optimizer+] Performance hooks installed');
     }
 
     // VIDEO ENHANCER - Filter presets
@@ -3369,7 +3372,7 @@
             get name() { return t(this.nameKey); },
             enhancer: { sharpness: 0.45, contrast: 1.04, saturation: 1.01, brightness: 1.0 },
             filters: {
-                usm: { enabled: true, amount: 0.35, radius: 0.9, threshold: 0.04 },
+                usm: { enabled: true, amount: 0.35 },
                 cas: { enabled: true, sharpness: 0.45 },
                 clarity: { enabled: false, amount: 0.2 },
                 denoise: { enabled: false, strength: 0.2 },
@@ -3384,7 +3387,7 @@
             get name() { return t(this.nameKey); },
             enhancer: { sharpness: 0.35, contrast: 1.08, saturation: 0.95, brightness: 0.98 },
             filters: {
-                usm: { enabled: true, amount: 0.3, radius: 1.2, threshold: 0.06 },
+                usm: { enabled: true, amount: 0.3 },
                 cas: { enabled: true, sharpness: 0.35 },
                 clarity: { enabled: true, amount: 0.25 },
                 denoise: { enabled: false, strength: 0.15 },
@@ -3399,7 +3402,7 @@
             get name() { return t(this.nameKey); },
             enhancer: { sharpness: 0.45, contrast: 1.06, saturation: 1.01, brightness: 1.02 },
             filters: {
-                usm: { enabled: true, amount: 0.35, radius: 0.5, threshold: 0.03 },
+                usm: { enabled: true, amount: 0.35 },
                 cas: { enabled: true, sharpness: 0.45 },
                 clarity: { enabled: false, amount: 0 },
                 denoise: { enabled: false, strength: 0.12 },
@@ -3410,12 +3413,11 @@
             }
         },
         'comfort': {
-            // Comfort preset: reduces eye strain in long sessions
             nameKey: 'presetComfort',
             get name() { return t(this.nameKey); },
             enhancer: { sharpness: 0.25, contrast: 0.98, saturation: 0.95, brightness: 1.02 },
             filters: {
-                usm: { enabled: true, amount: 0.15, radius: 1.2, threshold: 0.08 },
+                usm: { enabled: true, amount: 0.15 },
                 cas: { enabled: true, sharpness: 0.30 },
                 clarity: { enabled: false, amount: 0 },
                 denoise: { enabled: true, strength: 0.25 },
@@ -3425,13 +3427,12 @@
                 deband: { enabled: true, strength: 0.3 }
             }
         },
-        // Perfect quality preset: no visible artifacts
         'perfect': {
             nameKey: 'presetPerfect',
             get name() { return t(this.nameKey); },
             enhancer: { sharpness: 0.45, contrast: 1.02, saturation: 1.0, brightness: 1.0 },
             filters: {
-                usm: { enabled: true, amount: 0.3, radius: 1.1, threshold: 0.05 },
+                usm: { enabled: true, amount: 0.3 },
                 cas: { enabled: true, sharpness: 0.4 },
                 clarity: { enabled: false, amount: 0 },
                 denoise: { enabled: false, strength: 0 },
@@ -3439,14 +3440,7 @@
                 gamma: { enabled: false, value: 1.0 },
                 exposure: { enabled: false, value: 0 },
                 deband: { enabled: true, strength: 0.15 }
-            },
-        },
-
-        'custom': {
-            nameKey: 'presetCustom',
-            get name() { return t(this.nameKey); },
-            enhancer: null,
-            filters: null
+            }
         }
     };
 
@@ -3565,12 +3559,12 @@ fn sharpen(uv: vec2f, res: vec2f, amount: f32) -> vec3f {
 fn fastDenoise(uv: vec2f, res: vec2f, strength: f32) -> vec3f {
     let px = vec2f(1.0) / res;
     let center = vtex(uv).rgb;
-    
+
     let left = vtex(uv + vec2f(-1.0, 0.0) * px).rgb;
     let right = vtex(uv + vec2f(1.0, 0.0) * px).rgb;
     let top = vtex(uv + vec2f(0.0, -1.0) * px).rgb;
     let bottom = vtex(uv + vec2f(0.0, 1.0) * px).rgb;
-    
+
     let denoised = (center * 0.4 + left * 0.15 + right * 0.15 + top * 0.15 + bottom * 0.15);
     return mix(center, denoised, strength * 0.8);
 }
@@ -3578,31 +3572,31 @@ fn fastDenoise(uv: vec2f, res: vec2f, strength: f32) -> vec3f {
 fn bilateralDenoise(uv: vec2f, res: vec2f, strength: f32) -> vec3f {
     let px = vec2f(1.0) / res;
     let center = vtex(uv).rgb;
-    
+
     var sum = center;
     var wSum = 1.0;
-    
+
     let lCenter = dot(center, vec3f(0.299, 0.587, 0.114));
     let sigmaColor = 0.04 + strength * 0.04;
-    
+
     let offsets = array<vec2f, 8>(
         vec2f(-2.0, 0.0), vec2f(2.0, 0.0),
         vec2f(0.0, -2.0), vec2f(0.0, 2.0),
         vec2f(-1.0, -1.0), vec2f(1.0, -1.0),
         vec2f(-1.0, 1.0), vec2f(1.0, 1.0)
     );
-    
+
     for (var i = 0; i < 8; i++) {
         let s = vtex(uv + offsets[i] * px).rgb;
         let lS = dot(s, vec3f(0.299, 0.587, 0.114));
         let lumDist = abs(lS - lCenter);
         let colorDist = length(s - center);
-        let w = exp(-colorDist * colorDist / (2.0 * sigmaColor * sigmaColor)) * 
+        let w = exp(-colorDist * colorDist / (2.0 * sigmaColor * sigmaColor)) *
                   exp(-lumDist * lumDist / 0.02);
         sum += s * w;
         wSum += w;
     }
-    
+
     let denoised = sum / wSum;
     return mix(center, denoised, strength);
 }
@@ -3843,26 +3837,26 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4f {
     vec3 fastDenoise(sampler2D tex, vec2 uv, vec2 res, float strength) {
         vec2 px = vec2(1.0) / res;
         vec3 center = texture(tex, uv).rgb;
-        
+
         vec3 left = texture(tex, uv + vec2(-1.0, 0.0) * px).rgb;
         vec3 right = texture(tex, uv + vec2(1.0, 0.0) * px).rgb;
         vec3 top = texture(tex, uv + vec2(0.0, -1.0) * px).rgb;
         vec3 bottom = texture(tex, uv + vec2(0.0, 1.0) * px).rgb;
-        
+
         vec3 denoised = (center * 0.4 + left * 0.15 + right * 0.15 + top * 0.15 + bottom * 0.15);
         return mix(center, denoised, strength * 0.8);
     }
-    
+
     vec3 bilateralDenoise(sampler2D tex, vec2 uv, vec2 res, float strength) {
         vec2 px = vec2(1.0) / res;
         vec3 center = texture(tex, uv).rgb;
-        
+
         vec3 sum = center;
         float wSum = 1.0;
-        
+
         float lCenter = dot(center, vec3(0.299, 0.587, 0.114));
         float sigmaColor = 0.04 + strength * 0.04;
-        
+
         vec2 offsets[8];
         offsets[0] = vec2(-2.0, 0.0);
         offsets[1] = vec2(2.0, 0.0);
@@ -3872,13 +3866,13 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4f {
         offsets[5] = vec2(1.0, -1.0);
         offsets[6] = vec2(-1.0, 1.0);
         offsets[7] = vec2(1.0, 1.0);
-        
+
         for (int i = 0; i < 8; i++) {
             vec3 s = texture(tex, uv + offsets[i] * px).rgb;
             float lS = dot(s, vec3(0.299, 0.587, 0.114));
             float lumDist = abs(lS - lCenter);
             float colorDist = length(s - center);
-            float w = exp(-colorDist * colorDist / (2.0 * sigmaColor * sigmaColor)) * 
+            float w = exp(-colorDist * colorDist / (2.0 * sigmaColor * sigmaColor)) *
                       exp(-lumDist * lumDist / 0.02);
             sum += s * w;
             wSum += w;
@@ -4028,8 +4022,7 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4f {
             this._attached = false;
             this._lastConfig = null;
             this._lastVideoTime = 0;
-            this._useRVFC = typeof HTMLVideoElement !== 'undefined' &&
-                            'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+            this._useRVFC = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
         }
 
         init(videoElement) {
@@ -5116,7 +5109,7 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
         try { return localStorage.getItem('optimizer_worker') !== '0'; } catch (e) { return true; }
     })();
 
-    const KNOWN_STREAM_SIZES = new Set(SmartResolutionDetector.SUPPORTED_RESOLUTIONS.map(([w, h]) => w + 'x' + h));
+    const KNOWN_STREAM_SIZES = new Set(Object.values(SmartResolutionDetector.GAMING_RESOLUTIONS).flat().map(({ w, h }) => w + 'x' + h));
 
     function workerRendererMain() {
         let device, context, gpu, canvas, format;
@@ -5488,8 +5481,7 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
             this._attached = false;
             this._lastConfig = null;
             this._canvasFormat = null;
-            this._useRVFC = typeof HTMLVideoElement !== 'undefined' &&
-                            'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+            this._useRVFC = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
             this._lastVideoTime = 0;
             // True once GPU rendering has failed continuously; the raw video is shown instead
             this._failOpen = false;
@@ -5652,7 +5644,6 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
                     video.style.opacity = '0.01';
                 }
             } catch (e) {
-                // Skip frame on error — don't kill the loop
                 if (!this._errorLogged) {
                     console.warn('[Optimizer+] WebGPU render frame skipped:', e.message);
                     this._errorLogged = true;
@@ -5663,7 +5654,7 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
                 // and stop the loop.
                 this._failStreak = (this._failStreak || 0) + 1;
                 if (this._failStreak >= 90) {
-                    console.warn('[Optimizer+] WebGPU fail-open: rendu défaillant ~1.5s → vidéo brute affichée (filtres désactivés)');
+                    console.warn('[Optimizer+] WebGPU fail-open: rendering kept failing for ~1.5 s, raw video shown (filters off)');
                     this._failOpen = true;
                     this.stopRenderLoop();
                     if (this.videoElement) this.videoElement.style.opacity = '1';
@@ -5735,8 +5726,6 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
     // VideoEnhancer — picks and drives the active renderer
     class VideoEnhancer {
         constructor() {
-            this.enabled = CONFIG.enhancer.enabled;
-            this.filtersEnabled = CONFIG.filters.enabled;
             this.videoElement = null;
 
             // Renderer order: worker WebGPU, main-thread WebGPU, WebGL2
@@ -5817,7 +5806,6 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
 
             const activeRenderer = this._getActiveRenderer();
 
-            // Handle video element replacement (e.g., stream reconnect)
             if (activeRenderer && activeRenderer.videoElement !== videoElement) {
                 console.log('[Optimizer+] Video element changed. Rebinding renderer...');
                 activeRenderer.destroy();
@@ -5899,11 +5887,6 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
             if (r) r.updateUniforms(CONFIG);
         }
 
-        applyFiltersToAllVideos() {
-            const r = this._getActiveRenderer();
-            if (r) r.updateUniforms(CONFIG);
-        }
-
         removeFiltersFromAllVideos() {
             const r = this._getActiveRenderer();
             if (r) {
@@ -5948,18 +5931,11 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
             if (!preset) return;
             CONFIG.filters.preset = presetName;
 
-            // Automatically turn on advanced filters when a preset is applied
-            if (presetName !== 'custom') {
-                CONFIG.filters.enabled = true;
-                this.filtersEnabled = true;
-            }
-
-            if (preset.enhancer) Object.assign(CONFIG.enhancer, preset.enhancer);
-            if (preset.filters) {
-                Object.keys(preset.filters).forEach(key => {
-                    if (CONFIG.filters[key]) Object.assign(CONFIG.filters[key], preset.filters[key]);
-                });
-            }
+            CONFIG.filters.enabled = true;
+            Object.assign(CONFIG.enhancer, preset.enhancer);
+            Object.keys(preset.filters).forEach(key => {
+                if (CONFIG.filters[key]) Object.assign(CONFIG.filters[key], preset.filters[key]);
+            });
             this.wake();
             this.updateFilterString();
             saveConfig(true);
@@ -5967,7 +5943,6 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
         }
 
         toggle(enabled) {
-            this.enabled = enabled;
             CONFIG.enhancer.enabled = enabled;
             if (enabled) this.wake();
             this.updateFilterString();
@@ -5975,7 +5950,6 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
         }
 
         toggleFilters(enabled) {
-            this.filtersEnabled = enabled;
             CONFIG.filters.enabled = enabled;
             if (enabled) this.wake();
             this.updateFilterString();
@@ -6138,34 +6112,30 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
         });
 
         // Also detach the dashboard widget's document handlers
-        if (typeof detachWidgetEvents === 'function') {
-            try { detachWidgetEvents(); } catch (_) { }
-        }
+        detachWidgetEvents();
 
         // WebGPU: stop render loop when leaving game
-        if (!SessionState.isGameActive && typeof videoEnhancer !== 'undefined') {
+        if (!SessionState.isGameActive) {
             videoEnhancer.removeFiltersFromAllVideos();
         }
 
         SessionState.isUIInjected = false;
 
-        console.log('[Optimizer+] UI nettoy\u00E9e');
+        console.log('[Optimizer+] UI removed');
     }
 
     // Injects the UI only during a game session and while the options menu is open
     function injectUI() {
-        // INITIAL CHECK
-
         const onStreaming = isStreamingPage();
-        console.log('[Optimizer+] Page de streaming:', onStreaming);
+        console.log('[Optimizer+] Streaming page:', onStreaming);
         console.log('[Optimizer+] URL:', window.location.href);
 
         if (isDashboardPage() && !onStreaming) {
-            console.log('[Optimizer+] Dashboard détecté - UI désactivée');
+            console.log('[Optimizer+] Dashboard: UI not injected');
             return;
         }
 
-// MAIN OBSERVER - Tracks game and menu state
+        // MAIN OBSERVER - Tracks game and menu state
 
         let lastUrl = window.location.href;
         let isInjecting = false; // Mutex against double injection
@@ -6235,26 +6205,23 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
                         createOptimizerUI(menu);
                         hideBoosteroidBrighterOption();
                         SessionState.isUIInjected = true;
-                        SessionState.isMenuOpen = true;
                         SessionState.isGameActive = true;
                         SessionState.retryCount = 0;
-                        console.log('[Optimizer+] [OK] UI injectée dans le menu Boosteroid');
+                        console.log('[Optimizer+] [OK] UI injected into the Boosteroid menu');
                     }
                 } else if (menu && SessionState.isUIInjected) {
                     // Boosteroid may have partially destroyed the UI
                     if (!isUIFullyInjected(menu)) {
-                        console.log('[Optimizer+] UI partiellement détruite détectée lors du check, réinjection...');
+                        console.log('[Optimizer+] UI partly destroyed, reinjecting');
                         cleanupUI();
                         createOptimizerUI(menu);
                     }
                     hideBoosteroidBrighterOption();
                     SessionState.isUIInjected = true;
-                    SessionState.isMenuOpen = true;
                     SessionState.retryCount = 0;
                 } else if (!menu && SessionState.isUIInjected) {
                     // Menu closed: clean up to avoid orphans
                     cleanupUI();
-                    SessionState.isMenuOpen = false;
                 }
             } finally {
                 isInjecting = false;
@@ -6264,10 +6231,10 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
         const handleUrlChange = () => {
             if (window.location.href !== lastUrl) {
                 lastUrl = window.location.href;
-                console.log('[Optimizer+] Navigation d\u00E9tect\u00E9e:', window.location.pathname);
+                console.log('[Optimizer+] Navigation:', window.location.pathname);
 
                 if (SessionState.hasSessionChanged()) {
-                    console.log('[Optimizer+] Nouveau jeu d\u00E9tect\u00E9 - r\u00E9initialisation');
+                    console.log('[Optimizer+] New game, UI reset');
                     SessionState.forceReinject();
                     setTimeout(checkAndInject, 500);
                     return;
@@ -6296,7 +6263,7 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
                     const addedLen = added.length;
                     for (let j = 0; j < addedLen; j++) {
                         const node = added[j];
-                        if (node.nodeType === 1) { // Node.ELEMENT_NODE
+                        if (node.nodeType === 1) {
                             const id = node.id;
                             const classList = node.classList;
                             const name = node.nodeName;
@@ -6319,7 +6286,6 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
             }
 
             if (shouldCheck) {
-                // Let the DOM settle
                 setTimeout(checkAndInject, 50);
             }
         });
@@ -6355,10 +6321,8 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
         // Tab visible again (alt-tab): make sure the renderer is running
         const visibilityHandler = () => {
             if (document.visibilityState === 'visible' && isStreamingPage()) {
-                console.log('[Optimizer+] Onglet redevenu visible - réactivation et vérification des filtres');
-                if (typeof videoEnhancer !== 'undefined' && videoEnhancer.ensureActive) {
-                    videoEnhancer.ensureActive();
-                }
+                console.log('[Optimizer+] Tab visible again, checking the filters');
+                videoEnhancer.ensureActive();
                 setTimeout(() => {
                     SessionState.selfHeal();
                     checkAndInject();
@@ -6369,16 +6333,14 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
 
         const focusHandler = () => {
             if (isStreamingPage()) {
-                if (typeof videoEnhancer !== 'undefined' && videoEnhancer.ensureActive) {
-                    videoEnhancer.ensureActive();
-                }
+                videoEnhancer.ensureActive();
                 setTimeout(checkAndInject, 200);
             }
         };
         window.addEventListener('focus', focusHandler);
 
         const fullscreenHandler = () => {
-            console.log('[Optimizer+] Changement de plein écran détecté');
+            console.log('[Optimizer+] Fullscreen changed');
             setTimeout(checkAndInject, 200);
             setTimeout(checkAndInject, 800);
         };
@@ -6407,13 +6369,13 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
         // These observers and listeners intentionally live for the whole page lifetime
 
         if (onStreaming) {
-            console.log('[Optimizer+] Page streaming d\u00E9tect\u00E9e - activation imm\u00E9diate');
+            console.log('[Optimizer+] Streaming page, starting now');
             [100, 500, 1000, 2000].forEach(delay => setTimeout(checkAndInject, delay));
         } else {
             setTimeout(checkAndInject, 500);
         }
 
-        console.log('[Optimizer+] Syst\u00E8me d\'injection intelligent activ\u00E9');
+        console.log('[Optimizer+] Menu detection started');
     }
 
     function showNotification(message, type = 'info') {
@@ -6496,12 +6458,12 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
 
     function createOptimizerUI(menuElement) {
         if (isUIFullyInjected(menuElement)) {
-            console.log('[Optimizer+] UI déjà présente et complète');
+            console.log('[Optimizer+] UI already complete');
             return;
         }
 
         if (document.querySelector('.optimizer-injected')) {
-            console.log('[Optimizer+] UI incomplète détectée, nettoyage avant réinjection');
+            console.log('[Optimizer+] UI incomplete, removed before reinjection');
             cleanupUI();
         }
 
@@ -6511,37 +6473,20 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
 
         const insertAfter = findInsertionPoint(menuElement);
 
-        const sectionScreenAnalysis = SmartResolutionDetector.getScreenAnalysis();
+        const screenAnalysis = SmartResolutionDetector.getScreenAnalysis();
 
         const temp = document.createElement('div');
         temp.innerHTML = `
-            <!-- HEADER: Boosteroid Optimizer Plus -->
             <div class="menu_title optimizer-injected" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
                 <span>Boosteroid Optimizer Plus <span class="optimizer-badge">v${SCRIPT_VERSION}</span> <span style="font-size: 11px; color: #9b99ad; font-weight: normal;">by Derfog</span></span>
-                <select class="optimizer-select" id="optimizer-lang-select" style="width: auto; min-width: 65px; max-width: 90px; padding: 4px 6px; font-size: 11px; flex-shrink: 0;">
-                    <option value="auto" ${CONFIG.language === 'auto' ? 'selected' : ''}>Auto</option>
-                    <option value="en" ${CONFIG.language === 'en' ? 'selected' : ''}>EN</option>
-                    <option value="fr" ${CONFIG.language === 'fr' ? 'selected' : ''}>FR</option>
-                    <option value="de" ${CONFIG.language === 'de' ? 'selected' : ''}>DE</option>
-                    <option value="es" ${CONFIG.language === 'es' ? 'selected' : ''}>ES</option>
-                    <option value="it" ${CONFIG.language === 'it' ? 'selected' : ''}>IT</option>
-                    <option value="pt" ${CONFIG.language === 'pt' ? 'selected' : ''}>PT</option>
-                    <option value="ru" ${CONFIG.language === 'ru' ? 'selected' : ''}>RU</option>
-                    <option value="pl" ${CONFIG.language === 'pl' ? 'selected' : ''}>PL</option>
-                    <option value="uk" ${CONFIG.language === 'uk' ? 'selected' : ''}>UK</option>
-                    <option value="tr" ${CONFIG.language === 'tr' ? 'selected' : ''}>TR</option>
-                    <option value="cs" ${CONFIG.language === 'cs' ? 'selected' : ''}>CS</option>
-                    <option value="hu" ${CONFIG.language === 'hu' ? 'selected' : ''}>HU</option>
-                    <option value="ro" ${CONFIG.language === 'ro' ? 'selected' : ''}>RO</option>
-                    <option value="sk" ${CONFIG.language === 'sk' ? 'selected' : ''}>SK</option>
-                    <option value="sv" ${CONFIG.language === 'sv' ? 'selected' : ''}>SV</option>
+                <select class="optimizer-select" id="optimizer-lang-select" style="width: auto; min-width: 65px; max-width: 110px; padding: 4px 6px; font-size: 11px; flex-shrink: 0;">
+                    <option value="auto">Auto</option>
+                    ${Object.entries(I18N.languages).map(([code, name]) => `<option value="${code}">${name}</option>`).join('')}
                 </select>
             </div>
 
-            <!-- SECTION 1: RESOLUTION -->
             <div class="menu_title optimizer-injected">${escapeHtml(t('targetResolution'))}</div>
             <div class="menu_block optimizer-injected">
-                <!-- Status compact -->
                 <div class="menu_switch_block top_20">
                     <div class="menu_title_group">
                         <div class="optimizer-status-dot" id="optimizer-status-dot"></div>
@@ -6552,8 +6497,8 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
 
                 <div class="optimizer-screen-info">
                     ${ICONS.monitor}
-                    <span class="screen-detected">${escapeHtml(sectionScreenAnalysis.screen.width)}x${escapeHtml(sectionScreenAnalysis.screen.height)}</span>
-                    <span class="screen-ratio">${escapeHtml(sectionScreenAnalysis.screen.ratioType)}</span>
+                    <span class="screen-detected">${escapeHtml(screenAnalysis.width)}x${escapeHtml(screenAnalysis.height)}</span>
+                    <span class="screen-ratio">${escapeHtml(screenAnalysis.ratioType || t('presetCustom'))}</span>
                 </div>
 
                 <div class="menu_switch_block top_20">
@@ -6566,7 +6511,6 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
                 </div>
             </div>
 
-            <!-- SECTION 2: VIDEO ENHANCEMENT -->
             <div class="menu_title optimizer-injected">${escapeHtml(t('videoEnhancement'))}</div>
             <div class="menu_block optimizer-injected">
                 <div class="menu_switch_block top_20">
@@ -6595,12 +6539,11 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
                 </div>
             </div>
 
-            <!-- SECTION 3: QUICK PRESETS -->
             <div class="menu_title optimizer-injected">${escapeHtml(t('quickPresets'))}</div>
             <div class="menu_block optimizer-injected">
                 <div class="menu_switch_block top_20" style="flex-direction: column; align-items: flex-start; padding: 4px 0;">
                     <div class="optimizer-presets" id="optimizer-presets">
-                        <button class="optimizer-preset-btn ${CONFIG.filters.preset === 'perfect' ? 'active' : ''}" data-preset="perfect">${ICONS.sparkles} Perfect</button>
+                        <button class="optimizer-preset-btn ${CONFIG.filters.preset === 'perfect' ? 'active' : ''}" data-preset="perfect">${ICONS.sparkles} ${escapeHtml(t('presetPerfect'))}</button>
                         <button class="optimizer-preset-btn ${CONFIG.filters.preset === 'default' ? 'active' : ''}" data-preset="default">${ICONS.target} ${escapeHtml(t('presetDefault'))}</button>
                         <button class="optimizer-preset-btn ${CONFIG.filters.preset === 'cinematic' ? 'active' : ''}" data-preset="cinematic">${ICONS.film} ${escapeHtml(t('presetCinematic'))}</button>
                         <button class="optimizer-preset-btn ${CONFIG.filters.preset === 'game' ? 'active' : ''}" data-preset="game">${ICONS.crosshair} ${escapeHtml(t('presetGame'))}</button>
@@ -6609,12 +6552,11 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
                 </div>
             </div>
 
-            <!-- SECTION 4: ADVANCED FILTERS -->
             <div class="menu_title optimizer-injected">${escapeHtml(t('advancedFilters'))}</div>
             <div class="menu_block optimizer-injected">
                 <div class="menu_switch_block top_20">
                     <div class="menu_title_group">
-                        <p>${escapeHtml(t('enableAdvanced') || 'Activer filtres avancés')}</p>
+                        <p>${escapeHtml(t('enableAdvanced'))}</p>
                     </div>
                     <label class="switch toggle-switch">
                         <input type="checkbox" id="optimizer-filters-toggle" ${CONFIG.filters.enabled ? 'checked' : ''}>
@@ -6622,11 +6564,10 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
                     </label>
                 </div>
 
-                <!-- Performance Mode Toggle -->
                 <div class="menu_switch_block top_20">
                     <div class="menu_title_group">
-                        <p>${escapeHtml(t('performanceMode') || 'Mode Performance')}</p>
-                        <span class="menu_setting_info" title="${escapeHtml(t('performanceModeDesc') || 'Filtres optimisés pour FPS max (désactive deband lourd et clarity)')}">ⓘ</span>
+                        <p>${escapeHtml(t('performanceMode'))}</p>
+                        <span class="menu_setting_info" title="${escapeHtml(t('performanceModeDesc'))}">ⓘ</span>
                     </div>
                     <label class="switch toggle-switch">
                         <input type="checkbox" id="optimizer-filters-performance-toggle" ${CONFIG.filters.performanceMode ? 'checked' : ''}>
@@ -6635,7 +6576,6 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
                 </div>
 
                 <div id="optimizer-filters-details" style="display: ${CONFIG.filters.enabled ? 'block' : 'none'};">
-                    <!-- USM Filter -->
                     <div class="menu_switch_block top_20">
                         <div class="menu_title_group">
                             <p>USM</p>
@@ -6650,7 +6590,6 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
                         <input type="range" id="usm-amount" name="usm-amount" min="0" max="100" value="${CONFIG.filters.usm.amount * 100}">
                     </div>
 
-                    <!-- CAS Filter -->
                     <div class="menu_switch_block top_20">
                         <div class="menu_title_group">
                             <p>CAS</p>
@@ -6665,10 +6604,9 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
                         <input type="range" id="cas-sharpness" name="cas-sharpness" min="0" max="100" value="${CONFIG.filters.cas.sharpness * 100}">
                     </div>
 
-                    <!-- Clarity Filter -->
                     <div class="menu_switch_block top_20">
                         <div class="menu_title_group">
-                            <p>${escapeHtml(t('clarity') || 'Clarity')}</p>
+                            <p>${escapeHtml(t('clarity'))}</p>
                         </div>
                         <label class="switch toggle-switch">
                             <input type="checkbox" class="optimizer-filter-checkbox" data-filter="clarity" ${CONFIG.filters.clarity.enabled ? 'checked' : ''}>
@@ -6680,10 +6618,9 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
                         <input type="range" id="clarity-amount" name="clarity-amount" min="0" max="100" value="${CONFIG.filters.clarity.amount * 100}">
                     </div>
 
-                    <!-- Denoise Filter -->
                     <div class="menu_switch_block top_20">
                         <div class="menu_title_group">
-                            <p>${escapeHtml(t('denoise') || 'Denoise')}</p>
+                            <p>${escapeHtml(t('denoise'))}</p>
                         </div>
                         <label class="switch toggle-switch">
                             <input type="checkbox" class="optimizer-filter-checkbox" data-filter="denoise" ${CONFIG.filters.denoise.enabled ? 'checked' : ''}>
@@ -6695,10 +6632,9 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
                         <input type="range" id="denoise-strength" name="denoise-strength" min="0" max="100" value="${CONFIG.filters.denoise.strength * 100}">
                     </div>
 
-                    <!-- Vibrance Filter -->
                     <div class="menu_switch_block top_20">
                         <div class="menu_title_group">
-                            <p>${escapeHtml(t('vibrance') || 'Vibrance')}</p>
+                            <p>${escapeHtml(t('vibrance'))}</p>
                         </div>
                         <label class="switch toggle-switch">
                             <input type="checkbox" class="optimizer-filter-checkbox" data-filter="vibrance" ${CONFIG.filters.vibrance.enabled ? 'checked' : ''}>
@@ -6710,10 +6646,9 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
                         <input type="range" id="vibrance-amount" name="vibrance-amount" min="0" max="100" value="${CONFIG.filters.vibrance.amount * 100}">
                     </div>
 
-                    <!-- Deband Filter -->
                     <div class="menu_switch_block top_20">
                         <div class="menu_title_group">
-                            <p>${escapeHtml(t('deband') || 'Deband')}</p>
+                            <p>${escapeHtml(t('deband'))}</p>
                         </div>
                         <label class="switch toggle-switch">
                             <input type="checkbox" class="optimizer-filter-checkbox" data-filter="deband" ${CONFIG.filters.deband.enabled ? 'checked' : ''}>
@@ -6727,10 +6662,8 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
                 </div>
             </div>
 
-            <!-- SECTION 5: OPTIONS -->
-            <div class="menu_title optimizer-injected">${escapeHtml(t('options') || 'Options')}</div>
+            <div class="menu_title optimizer-injected">${escapeHtml(t('options'))}</div>
             <div class="menu_block optimizer-injected">
-                <!-- Stretch Mode (No Borders) -->
                 <div class="menu_switch_block top_20" style="margin-top: 15px;">
                     <div class="menu_title_group">
                         ${ICONS.monitor} <span style="margin-left: 4px;">${escapeHtml(t('stretchMode'))}</span>
@@ -6741,7 +6674,6 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
                     </label>
                 </div>
 
-                <!-- Graphics mode -->
                 <div class="menu_switch_block top_20" style="margin-top: 15px;">
                     <div class="menu_title_group">
                         <p>${escapeHtml(t('graphicsMode'))}</p>
@@ -6752,10 +6684,9 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
                     </select>
                 </div>
 
-                <!-- Lower the stream when the decoder cannot keep up -->
                 <div class="menu_switch_block top_20" style="margin-top: 15px;">
                     <div class="menu_title_group">
-                        <p>${escapeHtml(t('autoStream'))}</p>
+                        <p style="white-space: normal;">${escapeHtml(t('autoStream'))}</p>
                     </div>
                     <label class="switch toggle-switch">
                         <input type="checkbox" id="optimizer-auto-stream" ${CONFIG.display.autoStream ? 'checked' : ''}>
@@ -6763,7 +6694,6 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
                     </label>
                 </div>
 
-                <!-- Reset Button -->
                 <div class="menu_switch_block top_20" style="margin-top: 15px;">
                     <button class="optimizer-btn secondary" id="optimizer-reset" style="width: 100%;">
                         ${ICONS.refresh} ${escapeHtml(t('reset'))}
@@ -6779,19 +6709,20 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
                 current.parentNode.insertBefore(child, current.nextSibling);
                 current = child;
             });
-            console.log('[Optimizer+] UI injectée directement après la section Streaming');
+            console.log('[Optimizer+] UI injected after the last menu block');
         } else {
             children.forEach(child => {
                 menuElement.appendChild(child);
             });
-            console.log('[Optimizer+] UI ajoutée à la fin du menu');
+            console.log('[Optimizer+] UI added at the end of the menu');
         }
 
+        document.getElementById('optimizer-lang-select').value = CONFIG.language;
         attachUIEvents();
 
         initSliderStyles();
 
-        console.log('[Optimizer+] Interface injectée avec succès');
+        console.log('[Optimizer+] UI ready');
     }
 
     function createCustomSlider(inputElement) {
@@ -6892,7 +6823,6 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
                     }
                 }, 100);
 
-                // aspectRatio must be a number (toFixed returns a string)
                 const aspectRatio = width / height;
                 let ratioName = '16:9';
                 if (aspectRatio >= 3.4) ratioName = '32:9';
@@ -6900,8 +6830,7 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
                 else if (aspectRatio >= 1.75) ratioName = '16:9';
                 else if (aspectRatio >= 1.55) ratioName = '16:10';
 
-                const modeText = isAutoMode ? 'Auto' : '';
-                showNotification(`${modeText} Resolution: ${width}x${height} (${ratioName})`);
+                showNotification(`${t('resolution')}: ${isAutoMode ? 'Auto ' : ''}${width}x${height} (${ratioName})`);
                 // Saved now, not debounced: users reload right after picking a resolution
                 saveConfig(false);
                 confirmResolution(width, height);
@@ -6937,14 +6866,11 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
         if (filtersPerfToggle) {
             filtersPerfToggle.addEventListener('change', (e) => {
                 CONFIG.filters.performanceMode = e.target.checked;
-                console.log(`[Optimizer+] Performance Mode: ${e.target.checked ? 'ON (filtres légers)' : 'OFF (qualité max)'}`);
+                console.log(`[Optimizer+] Performance Mode: ${e.target.checked ? 'ON (light filters)' : 'OFF (max quality)'}`);
                 videoEnhancer.updateFilterString();
-                videoEnhancer.applyFiltersToAllVideos();
-                if (typeof showNotification === 'function') {
-                    showNotification(e.target.checked
-                        ? t('perfModeNotifOn' ) || 'Mode Performance: FPS maximisés'
-                        : t('perfModeNotifOff') || 'Mode Performance désactivé (qualité max)');
-                }
+                showNotification(e.target.checked
+                    ? t('perfModeNotifOn')
+                    : t('perfModeNotifOff'));
                 autoSave();
             });
         }
@@ -6954,7 +6880,7 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
             stretchModeToggle.addEventListener('change', (e) => {
                 // No autoSave(): stretch does not persist across sessions
                 setStretchMode(e.target.checked);
-                showNotification(e.target.checked ? 'Stretch Mode ON (Borders Removed)' : 'Stretch Mode OFF');
+                showNotification(t(e.target.checked ? 'stretchOnNotif' : 'stretchOffNotif'));
             });
         }
 
@@ -7010,45 +6936,33 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
         if (resetBtn) {
             resetBtn.addEventListener('click', () => {
                 // Reset turns every image effect off, so Boosteroid's own picture is shown. The
-                // chosen resolution and the slider defaults are kept for when effects come back.
+                // chosen resolution, the language and the slider defaults are kept for when effects come back.
                 CONFIG.enhancer = { ...DEFAULT_CONFIG.enhancer, enabled: false };
                 CONFIG.filters = JSON.parse(JSON.stringify(DEFAULT_CONFIG.filters));
-                CONFIG.language = DEFAULT_CONFIG.language;
 
                 setStretchMode(false);
 
                 localStorage.removeItem('optimizer_config');
                 saveConfig(false);
 
-                videoEnhancer.enabled = CONFIG.enhancer.enabled;
-                videoEnhancer.filtersEnabled = CONFIG.filters.enabled;
                 videoEnhancer.updateFilterString();
-                videoEnhancer.applyFiltersToAllVideos();
 
                 updateAllUIValues();
 
-                showNotification('[OK] ' + t('settingsReset').replace('[<<] ', ''));
-                console.log('[Optimizer+] Reset effectu\u00E9 - valeurs par d\u00E9faut restaur\u00E9es');
+                showNotification(t('settingsReset'));
+                console.log('[Optimizer+] Reset done, defaults restored');
             });
         }
 
         const langSelect = document.getElementById('optimizer-lang-select');
         if (langSelect) {
             langSelect.addEventListener('change', (e) => {
-                const newLang = e.target.value;
-                CONFIG.language = newLang;
-
-                if (newLang === 'auto') {
-                    const browserLang = (navigator.language || navigator.userLanguage || 'en').substring(0, 2).toLowerCase();
-                    currentLang = I18N.translations[browserLang] ? browserLang : 'en';
-                } else {
-                    currentLang = newLang;
-                }
+                CONFIG.language = e.target.value;
+                currentLang = detectLanguage();
 
                 autoSave();
                 showNotification(`${t('language')}: ${e.target.options[e.target.selectedIndex].text}`);
 
-                // Rebuild the UI in the new language
                 setTimeout(() => {
                     const injectedElements = document.querySelectorAll('.optimizer-injected');
                     if (injectedElements.length > 0) {
@@ -7063,8 +6977,6 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
                 }, 500);
             });
         }
-
-        // === ADVANCED FILTERS ===
 
         const presetBtns = document.querySelectorAll('.optimizer-preset-btn');
         presetBtns.forEach(btn => {
@@ -7162,7 +7074,6 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
         }
     }
 
-    // Refresh the whole UI from CONFIG
     function updateAllUIValues() {
         const resSelect = document.getElementById('optimizer-res-select');
         if (resSelect) {
@@ -7210,7 +7121,6 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
         }
 
         updateFiltersUI();
-
     }
 
     function updateFiltersUI() {
@@ -7219,8 +7129,6 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
         if (detailsSection) {
             detailsSection.style.display = CONFIG.filters.enabled ? 'block' : 'none';
         }
-
-        // Performance mode changes the shader, not the config: sliders always stay enabled
 
         const autoStreamToggle = document.getElementById('optimizer-auto-stream');
         if (autoStreamToggle) autoStreamToggle.checked = CONFIG.display.autoStream;
@@ -7248,42 +7156,36 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
         const usmAmountEl = document.getElementById('usm-amount');
         if (usmAmountEl) {
             usmAmountEl.value = filters.usm.amount * 100;
-            usmAmountEl.disabled = false;
             document.getElementById('usm-title').textContent = `${Math.round(filters.usm.amount * 100)}%`;
         }
 
         const casSharpnessEl = document.getElementById('cas-sharpness');
         if (casSharpnessEl) {
             casSharpnessEl.value = filters.cas.sharpness * 100;
-            casSharpnessEl.disabled = false;
             document.getElementById('cas-title').textContent = `${Math.round(filters.cas.sharpness * 100)}%`;
         }
 
         const clarityAmountEl = document.getElementById('clarity-amount');
         if (clarityAmountEl) {
             clarityAmountEl.value = filters.clarity.amount * 100;
-            clarityAmountEl.disabled = false;
             document.getElementById('clarity-title').textContent = `${Math.round(filters.clarity.amount * 100)}%`;
         }
 
         const denoiseStrengthEl = document.getElementById('denoise-strength');
         if (denoiseStrengthEl) {
             denoiseStrengthEl.value = filters.denoise.strength * 100;
-            denoiseStrengthEl.disabled = false;
             document.getElementById('denoise-title').textContent = `${Math.round(filters.denoise.strength * 100)}%`;
         }
 
         const vibranceAmountEl = document.getElementById('vibrance-amount');
         if (vibranceAmountEl) {
             vibranceAmountEl.value = filters.vibrance.amount * 100;
-            vibranceAmountEl.disabled = false;
             document.getElementById('vibrance-title').textContent = `${Math.round(filters.vibrance.amount * 100)}%`;
         }
 
         const debandStrengthEl = document.getElementById('deband-strength');
         if (debandStrengthEl) {
             debandStrengthEl.value = filters.deband.strength * 100;
-            debandStrengthEl.disabled = false;
             document.getElementById('deband-title').textContent = `${Math.round(filters.deband.strength * 100)}%`;
         }
 
@@ -7291,7 +7193,6 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
             const checkbox = document.querySelector(`.optimizer-filter-checkbox[data-filter="${filterName}"]`);
             if (checkbox) {
                 checkbox.checked = filters[filterName].enabled;
-                checkbox.disabled = false;
             }
         });
 
@@ -7299,7 +7200,6 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
         sliders.forEach(slider => updateSliderStyle(slider));
     }
 
-    // Updates a custom slider's fill and thumb position
     function updateSliderStyle(slider) {
         if (!slider || !slider.parentElement) return;
         const wrapper = slider.closest('.optimizer-slider');
@@ -7359,7 +7259,7 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
     }
 
     function handleVideoElement(video) {
-        console.log('[Optimizer+] Vid\u00E9o d\u00E9tect\u00E9e');
+        console.log('[Optimizer+] Video found');
 
         // Bind the renderer to the WebRTC stream only (srcObject). Videos with src= (dashboard
         // trailers) would otherwise steal the canvas from the stream.
@@ -7372,7 +7272,6 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
         }
 
         video.setAttribute('playsinline', '');
-
     }
 
     // DASHBOARD FLOATING WIDGET - Sets the resolution before launching a game
@@ -7399,19 +7298,17 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
                 ? `Auto: ${CONFIG.resolution.width}x${CONFIG.resolution.height}`
                 : `${CONFIG.resolution.width}x${CONFIG.resolution.height}`;
             const safeCurrentResText = escapeHtml(currentResText);
-            const safeScreenWidth = escapeHtml(screenAnalysis.screen.width);
-            const safeScreenHeight = escapeHtml(screenAnalysis.screen.height);
-            const safeScreenRatioType = escapeHtml(screenAnalysis.screen.ratioType);
-            const safeScreenRatioName = escapeHtml(screenAnalysis.screen.ratioName);
+            const safeScreenWidth = escapeHtml(screenAnalysis.width);
+            const safeScreenHeight = escapeHtml(screenAnalysis.height);
+            const safeScreenRatioType = escapeHtml(screenAnalysis.ratioType || t('presetCustom'));
             const hardwareTier = ENV_PROFILE.isHighEnd ? 'High-End' : (ENV_PROFILE.isMidRange ? 'Mid-Range' : 'Low-End');
 
             widget.innerHTML = `
-                <!-- Bouton principal -->
-                <button type="button" class="opt-widget-btn" id="opt-widget-toggle" title="Optimizer Plus - Settings" style="background:linear-gradient(135deg,#00a3ff 0%,#0066cc 100%);border:none;width:56px;height:56px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;pointer-events:auto !important;">
+                <button type="button" class="opt-widget-btn" id="opt-widget-toggle" title="Optimizer Plus" style="background:linear-gradient(135deg,#00a3ff 0%,#0066cc 100%);border:none;width:56px;height:56px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;pointer-events:auto !important;">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:28px;height:28px;color:white;">
                         <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
                     </svg>
-                    <div class="opt-status-dot" title="Active: ${safeCurrentResText}" style="position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#22c55e;border:2px solid #fff;"></div>
+                    <div class="opt-status-dot" title="${escapeHtml(t('active'))}: ${safeCurrentResText}" style="position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#22c55e;border:2px solid #fff;"></div>
                 </button>
 
                 <div class="opt-widget-panel" id="opt-widget-panel" style="position:absolute;bottom:70px;right:0;width:280px;background:rgba(19,23,33,0.98);color:#fff;border:1px solid rgba(0,163,255,0.3);border-radius:12px;padding:16px;opacity:0;visibility:hidden;transform:translateY(10px) scale(0.95);transition:all 0.25s cubic-bezier(0.4,0,0.2,1);pointer-events:auto !important;">
@@ -7425,12 +7322,11 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
 
                     <div class="opt-widget-screen-info">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;flex-shrink:0;"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-                        <span class="opt-screen-label">Screen:</span>
+                        <span class="opt-screen-label">${escapeHtml(t('screen'))}:</span>
                         <span class="opt-screen-value">${safeScreenWidth}x${safeScreenHeight}</span>
-                        <span class="opt-screen-ratio">${safeScreenRatioType} ${safeScreenRatioName}</span>
+                        <span class="opt-screen-ratio">${safeScreenRatioType}</span>
                     </div>
 
-                    <!-- Status actuel -->
                     <div class="opt-widget-status">
                         <div class="opt-widget-status-dot"></div>
                         <span class="opt-widget-status-text" id="opt-widget-status-text">
@@ -7445,7 +7341,6 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
                         </select>
                     </div>
 
-                    <!-- Boutons d'action -->
                     <div class="opt-widget-actions" style="display:flex;gap:8px;">
                         <button class="opt-widget-action-btn secondary" id="opt-widget-reload" title="${escapeHtml(t('reload'))}" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.85);border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:10px 14px;cursor:pointer;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;pointer-events:auto !important;">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;">
@@ -7463,7 +7358,6 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
                         </button>
                     </div>
 
-                    <!-- Footer -->
                     <div class="opt-widget-footer" style="color:rgba(255,255,255,0.4);text-align:center;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.1);">
                         <span class="opt-widget-credit" style="font-size:10px;">by Derfog - ${escapeHtml(hardwareTier)}</span>
                     </div>
@@ -7480,30 +7374,24 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
                 widget.style.zIndex = '9999999';
             };
 
-            if (typeof requestAnimationFrame === 'function') {
-                requestAnimationFrame(() => requestAnimationFrame(revealWidget));
-            } else {
-                setTimeout(revealWidget, 50);
-            }
+            requestAnimationFrame(() => requestAnimationFrame(revealWidget));
 
-            console.log('[Optimizer+] [OK] Dashboard widget inject\u00E9 dans le DOM');
+            console.log('[Optimizer+] [OK] Dashboard widget added to the page');
 
             const attachWithRetry = (attempt = 1) => {
                 const btn = document.getElementById('opt-widget-toggle');
                 if (btn) {
                     attachWidgetEvents();
-                    console.log('[Optimizer+] [OK] \u00C9v\u00E9nements attach\u00E9s (tentative ' + attempt + ')');
+                    console.log('[Optimizer+] [OK] Widget events attached (attempt ' + attempt + ')');
                 } else if (attempt < 5) {
-                    console.log('[Optimizer+] Bouton non trouv\u00E9, nouvelle tentative dans 100ms...');
+                    console.log('[Optimizer+] Widget button not found, retrying in 100 ms');
                     setTimeout(() => attachWithRetry(attempt + 1), 100);
                 } else {
-                    console.error('[Optimizer+] [X] Impossible de trouver le bouton apr\u00E8s 5 tentatives');
+                    console.error('[Optimizer+] [X] Widget button not found after 5 attempts');
                 }
             };
 
             setTimeout(() => attachWithRetry(), 50);
-
-            console.log('[Optimizer+] [OK] Dashboard widget cr\u00E9\u00E9');
         };
 
         setTimeout(() => {
@@ -7520,7 +7408,6 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
         _widgetDocHandlers = null;
     }
     function attachWidgetEvents() {
-        // Rebinding: remove the previous handlers first
         detachWidgetEvents();
 
         const widget = document.getElementById('optimizer-dashboard-widget');
@@ -7619,7 +7506,7 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
                         }
                     }, 1500);
                 }
-                console.log('[Optimizer+] [OK] Configuration sauvegard\u00E9e');
+                console.log('[Optimizer+] [OK] Configuration saved');
                 return;
             }
         });
@@ -7664,7 +7551,7 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
 
                 hookResolution();
 
-                console.log(`[Optimizer+] R\u00E9solution chang\u00E9e: ${displayText}`);
+                console.log(`[Optimizer+] Resolution changed: ${displayText}`);
             });
         }
 
@@ -7730,8 +7617,8 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
 
         note('page', location.pathname, location.search.slice(1));
 
-        const origFetch = windowCtx.fetch;
-        windowCtx.fetch = function (input, init) {
+        const origFetch = window.fetch;
+        window.fetch = function (input, init) {
             try {
                 const url = typeof input === 'string' ? input : input && input.url;
                 seen('fetch', url);
@@ -7748,9 +7635,9 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
             return xhrSend.apply(this, arguments);
         };
 
-        const OrigWS = windowCtx.WebSocket;
+        const OrigWS = window.WebSocket;
         if (typeof OrigWS === 'function') {
-            windowCtx.WebSocket = new Proxy(OrigWS, {
+            window.WebSocket = new Proxy(OrigWS, {
                 construct(Target, args) {
                     const ws = new Target(...args);
                     const send = ws.send.bind(ws);
@@ -7802,12 +7689,11 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
         const onStreaming = isStreamingPage();
         const onDashboard = isDashboardPage();
 
-        console.log('[Optimizer+] Type de page - Streaming:', onStreaming, '| Dashboard:', onDashboard);
+        console.log('[Optimizer+] Page type - Streaming:', onStreaming, '| Dashboard:', onDashboard);
 
         // Dashboard: show the floating widget only
         if (onDashboard && !onStreaming) {
-            console.log('[Optimizer+] Dashboard d\u00E9tect\u00E9 - Widget flottant activ\u00E9');
-            console.log('[Optimizer+] L\'UI compl\u00E8te s\'activera automatiquement quand vous lancerez un jeu');
+            console.log('[Optimizer+] Dashboard: floating widget only');
             createDashboardWidget();
             return;
         }
@@ -7815,7 +7701,6 @@ fn fs_gsr(input: VertexOutput) -> @location(0) vec4f {
         injectUI();
 
         setupVideoObserver();
-
     }
 
     init();
