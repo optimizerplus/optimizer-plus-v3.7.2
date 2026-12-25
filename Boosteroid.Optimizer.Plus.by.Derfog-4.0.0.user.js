@@ -4196,8 +4196,9 @@ fn fs_rcas(input: VertexOutput) -> @location(0) vec4f {
     let hitMin = min(mn, e) / (4.0 * mx + 0.00001);
     let hitMax = (1.0 - max(mx, e)) / (4.0 * mn - 4.00001);
     let lobeRGB = max(-hitMin, hitMax);
-    // Slider 0.45 (default) lands on FSR's own default strength (~0.87)
-    var lobe = max(-0.1875, min(max(lobeRGB.r, max(lobeRGB.g, lobeRGB.b)), 0.0)) * min(u.sharpness * 2.0, 1.0);
+    // Slider 0.45 (default) gives 0.6. FSR's own default (~0.87) made edges 18% stronger than
+    // a true 1080p picture on a compressed stream, and brought out compression noise.
+    var lobe = max(-0.1875, min(max(lobeRGB.r, max(lobeRGB.g, lobeRGB.b)), 0.0)) * min(u.sharpness * 1.33, 1.0);
 
     let bL = luma(b); let dL = luma(d); let eL = luma(e); let fL = luma(f); let hL = luma(h);
     let range = max(max(max(bL, dL), max(eL, fL)), hL) - min(min(min(bL, dL), min(eL, fL)), hL);
